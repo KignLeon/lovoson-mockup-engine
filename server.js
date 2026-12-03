@@ -8,6 +8,7 @@ const store = require('./lib/store');
 const { enrichBusiness, lookupProfilePreview, fetchLiveGooglePhotoUri } = require('./lib/enricher');
 const { renderMockup, renderExpiredPage, renderVslWrapperPage } = require('./lib/hydrator');
 const ghl = require('./lib/ghl');
+const publisher = require('./lib/publisher');
 const { renderAdminPage } = require('./lib/admin-ui');
 
 const MIME_TYPES = {
@@ -272,8 +273,19 @@ async function handleGenerate(req, res) {
 
     store.saveMockup(record);
 
+    let publishResult = null;
+    if (body.autoPublish === true) {
+      try {
+        publishResult = await publisher.publishSite(slug, { push: true });
+      } catch (pubErr) {
+        publishResult = { ok: false, error: pubErr.message };
+      }
+    }
+
     const baseUrl = getBaseUrl(req);
-    const previewUrl = `${baseUrl}/m/${slug}`;
+    const previewUrl = (publishResult && publishResult.ok && publishResult.publishedUrl)
+      ? publishResult.publishedUrl
+      : `${baseUrl}/m/${slug}`;
     const vslUrl = `${baseUrl}/vsl/${slug}`;
 
     const ghlSync = await ghl.syncMockupReady({
@@ -302,6 +314,9 @@ async function handleGenerate(req, res) {
       slug,
       templateId: record.templateId,
       previewUrl,
+      localUrl: `${baseUrl}/m/${slug}`,
+      publishedUrl: publishResult?.publishedUrl || null,
+      publishResult,
       vslUrl,
       expiresAt: record.expiresAt,
       validation,
@@ -424,6 +439,7 @@ async function handleSwitchTemplate(req, res, slug) {
   }
 
   rec.templateId = tpl;
+  if (rec.publishedUrl) rec.publishState = 'needs_republish';
   const { validation } = renderMockup(rec);
   if (!validation.ok) {
     return sendJson(res, 422, { ok: false, error: 'Validation failed', issues: validation.issues });
@@ -445,12 +461,22 @@ async function handleTogglePhotos(req, res, slug) {
   if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
 
   rec.business.useGooglePhotos = Boolean(body.useGooglePhotos);
+  if (rec.publishedUrl) rec.publishState = 'needs_republish';
   store.saveMockup(rec);
   return sendJson(res, 200, {
     ok: true,
     slug,
     useGooglePhotos: rec.business.useGooglePhotos
   });
+}
+
+async function handlePublish(req, res, slug) {
+  try {
+    const result = await publisher.publishSite(slug, { push: true });
+    return sendJson(res, 200, result);
+  } catch (err) {
+    return sendJson(res, err.statusCode || 500, { ok: false, error: err.message });
+  }
 }
 
 function getIntegrationsStatus() {
@@ -570,10 +596,17 @@ async function handleRequest(req, res) {
     return handleTogglePhotos(req, res, photoToggleMatch[1]);
   }
 
+  const publishMatch = pathname.match(/^\/api\/publish\/([a-z0-9-]+)$/i);
+  if (req.method === 'POST' && publishMatch) {
+    if (!requireAdmin(req, res)) return;
+    return handlePublish(req, res, publishMatch[1]);
+  }
+
   const deleteMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)$/i);
   if (req.method === 'DELETE' && deleteMatch) {
     if (!requireAdmin(req, res)) return;
     const ok = store.deleteMockup(deleteMatch[1]);
+    await publisher.unpublishSite(deleteMatch[1], { push: false });
     return sendJson(res, ok ? 200 : 404, { ok });
   }
 

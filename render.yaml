@@ -2,15 +2,12 @@ services:
   - type: web
     name: lovoson-mockup-engine
     runtime: docker
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PUBLIC_BASE_URL
-        value: https://preview.lovoson.com
-      - key: MOCKUP_TTL_DAYS
-        value: "14"
       - key: GOOGLE_PLACES_API_KEY
         sync: false
       - key: ADMIN_PASSWORD
@@ -19,7 +16,3 @@ services:
         sync: false
       - key: GHL_SUBACCOUNT_TOKEN
         sync: false
-    disk:
-      name: mockup-data
-      mountPath: /app/data
-      sizeGB: 1
