@@ -1,0 +1,13 @@
+{
+  "name": "lovoson-mockup-engine",
+  "version": "1.0.0",
+  "description": "Automated personalized contractor website mockup engine for Lovoson Media + GoHighLevel",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test-e2e.js"
+  }
+}

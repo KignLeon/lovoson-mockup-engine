@@ -1,0 +1,599 @@
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const config = require('./lib/config');
+const store = require('./lib/store');
+const { enrichBusiness, lookupProfilePreview, fetchLiveGooglePhotoUri } = require('./lib/enricher');
+const { renderMockup, renderExpiredPage, renderVslWrapperPage } = require('./lib/hydrator');
+const ghl = require('./lib/ghl');
+const { renderAdminPage } = require('./lib/admin-ui');
+
+const MIME_TYPES = {
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json; charset=utf-8'
+};
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body)
+  });
+  res.end(body);
+}
+
+function sendHtml(res, status, html) {
+  res.writeHead(status, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Length': Buffer.byteLength(html)
+  });
+  res.end(html);
+}
+
+function readBodyJson(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > 1_000_000) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8').trim();
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(new Error('Invalid JSON body'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function getBaseUrl(req) {
+  if (process.env.PUBLIC_BASE_URL) return config.PUBLIC_BASE_URL;
+  const proto = req.headers['x-forwarded-proto'] || 'http';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${config.PORT}`;
+  return `${proto}://${host}`;
+}
+
+function checkWebhookAuth(req) {
+  if (!config.WEBHOOK_SECRET) return false;
+  const provided = req.headers['x-webhook-secret'] || req.headers['authorization']?.replace(/^Bearer\s+/i, '');
+  return provided === config.WEBHOOK_SECRET;
+}
+
+function checkAdminAuth(req) {
+  if (!config.ADMIN_PASSWORD) return true;
+  const auth = req.headers['authorization'] || '';
+  if (!auth.startsWith('Basic ')) return false;
+  try {
+    const decoded = Buffer.from(auth.slice(6), 'base64').toString('utf8');
+    const sep = decoded.indexOf(':');
+    const pass = sep >= 0 ? decoded.slice(sep + 1) : decoded;
+    return pass === config.ADMIN_PASSWORD;
+  } catch {
+    return false;
+  }
+}
+
+function requireAdmin(req, res) {
+  if (checkAdminAuth(req)) return true;
+  res.writeHead(401, {
+    'WWW-Authenticate': 'Basic realm="Lovoson Website Builder"',
+    'Content-Type': 'text/plain; charset=utf-8'
+  });
+  res.end('Admin login required');
+  return false;
+}
+
+function serveStaticAsset(req, res, pathname) {
+  const match = pathname.match(/^\/static\/(template-[123])\/(.+)$/);
+  if (!match) {
+    res.writeHead(404);
+    res.end('Not Found');
+    return;
+  }
+
+  const templateDir = path.resolve(config.TEMPLATES_DIR, match[1]);
+  const requested = path.resolve(templateDir, match[2]);
+  if (!requested.startsWith(templateDir + path.sep) || !fs.existsSync(requested) || fs.statSync(requested).isDirectory()) {
+    res.writeHead(404);
+    res.end('Not Found');
+    return;
+  }
+
+  const ext = path.extname(requested).toLowerCase();
+  const mime = MIME_TYPES[ext] || 'application/octet-stream';
+  const content = fs.readFileSync(requested);
+  res.writeHead(200, {
+    'Content-Type': mime,
+    'Cache-Control': 'public, max-age=3600',
+    'Content-Length': content.length
+  });
+  res.end(content);
+}
+
+/**
+ * ToS-compliant live Google Place Photo redirect proxy.
+ * Keeps GOOGLE_PLACES_API_KEY private on server and never stores/caches Google image bytes on disk.
+ */
+async function handlePhotoProxy(req, res, slug, idxStr, urlObj) {
+  const rec = store.getMockup(slug);
+  if (!rec) {
+    res.writeHead(404);
+    res.end('Not Found');
+    return;
+  }
+
+  const idx = parseInt(idxStr, 10);
+  const width = Math.min(2400, Math.max(400, parseInt(urlObj.searchParams.get('w') || '1200', 10)));
+  const photos = rec.business.googlePhotos || [];
+  const photo = Number.isInteger(idx) && idx >= 0 ? photos[idx] : null;
+  const fallbackGallery = rec.business.media?.gallery || [];
+  const fallbackUrl = (Number.isInteger(idx) && fallbackGallery.length ? fallbackGallery[idx % fallbackGallery.length] : null)
+    || rec.business.media?.heroImage
+    || 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=80';
+
+  if (photo && photo.name) {
+    const liveUri = await fetchLiveGooglePhotoUri(photo.name, width);
+    if (liveUri) {
+      res.writeHead(302, {
+        Location: liveUri,
+        'Cache-Control': 'private, max-age=300'
+      });
+      res.end();
+      return;
+    }
+  }
+
+  res.writeHead(302, {
+    Location: fallbackUrl,
+    'Cache-Control': 'public, max-age=600'
+  });
+  res.end();
+}
+
+async function handleLookup(req, res) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch (err) {
+    return sendJson(res, 400, { ok: false, error: err.message });
+  }
+
+  const result = await lookupProfilePreview({
+    googleUrl: body.googleUrl || body.shareUrl || body.mapsUrl || body.googleProfileUrl || '',
+    companyName: body.companyName || body.company_name || '',
+    city: body.city || '',
+    state: body.state || '',
+    phone: body.phone || '',
+    placeId: body.placeId || body.google_place_id || '',
+    trade: body.trade || ''
+  });
+
+  return sendJson(res, result.ok ? 200 : 422, result);
+}
+
+async function handleGenerate(req, res) {
+  // Allow either valid GHL webhook secret OR authenticated Admin session (or open if neither is set locally)
+  const webhookOk = checkWebhookAuth(req);
+  const adminOk = checkAdminAuth(req);
+  if ((config.WEBHOOK_SECRET || config.ADMIN_PASSWORD) && !webhookOk && !adminOk) {
+    return sendJson(res, 401, { ok: false, error: 'Unauthorized: sign in to /admin or pass x-webhook-secret' });
+  }
+
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch (err) {
+    return sendJson(res, 400, { ok: false, error: err.message });
+  }
+
+  // Normalize standard GHL Webhook payload keys + direct Google Share URL / JSON keys
+  const input = {
+    contactId: body.contactId || body.contact_id || body.id || '',
+    googleUrl: body.googleUrl || body.shareUrl || body.mapsUrl || body.googleProfileUrl || body.google_profile_url || body.customData?.googleUrl || '',
+    companyName: body.companyName || body.company_name || body.businessName || body.business_name || body.name || '',
+    phone: body.phone || body.phone_number || '',
+    email: body.email || '',
+    city: body.city || '',
+    state: body.state || '',
+    address: body.address || body.address1 || '',
+    trade: body.trade || body.industry || body.niche || body.customData?.trade || '',
+    template: body.template || body.customData?.template || 'auto',
+    placeId: body.placeId || body.google_place_id || '',
+    hours: body.hours || '',
+    rating: body.rating,
+    reviewCount: body.reviewCount,
+    reviews: body.reviews,
+    services: body.services,
+    photoUrls: body.photoUrls,
+    useGooglePhotos: body.useGooglePhotos
+  };
+
+  if (!input.companyName && !input.googleUrl && !input.placeId) {
+    return sendJson(res, 400, { ok: false, error: 'Provide googleUrl, placeId, or companyName' });
+  }
+
+  try {
+    const business = await enrichBusiness(input);
+    const slug = store.generateSlug(business.businessName, business.city);
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + config.MOCKUP_TTL_DAYS * 86400000);
+
+    const record = {
+      slug,
+      templateId: business.templateId,
+      createdAt: now.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      business,
+      stats: {
+        views: 0,
+        vslClicks: 0,
+        maxVslPercent: 0,
+        firstViewedAt: null,
+        lastViewedAt: null,
+        vslClickedAt: null
+      }
+    };
+
+    // Pre-delivery validation gate BEFORE saving or syncing to GHL
+    const { validation } = renderMockup(record);
+    if (!validation.ok) {
+      await ghl.notifyDiscord({
+        title: `Mockup Validation Failed: ${business.businessName}`,
+        description: validation.issues.join('\n'),
+        color: 0xef4444
+      });
+      return sendJson(res, 422, {
+        ok: false,
+        error: 'Pre-delivery validation failed',
+        issues: validation.issues
+      });
+    }
+
+    store.saveMockup(record);
+
+    const baseUrl = getBaseUrl(req);
+    const previewUrl = `${baseUrl}/m/${slug}`;
+    const vslUrl = `${baseUrl}/vsl/${slug}`;
+
+    const ghlSync = await ghl.syncMockupReady({
+      contactId: business.contactId,
+      previewUrl,
+      placeId: business.placeId
+    });
+
+    await ghl.notifyDiscord({
+      title: `Mockup Ready: ${business.businessName}`,
+      description: `Built Template ${record.templateId} (${business.tradeDisplay}) for **${business.location}**`,
+      color: 0x22c55e,
+      fields: [
+        { name: 'Preview URL', value: previewUrl, inline: false },
+        { name: 'VSL Wrapper', value: vslUrl, inline: false },
+        {
+          name: 'Google Profile',
+          value: `Places: ${business.enrichmentSource.placesMatched ? 'Live Match' : 'Fallback'} | Photos: ${business.enrichmentSource.googlePhotoCount} | Reviews: ${business.enrichmentSource.googleReviewCount}`,
+          inline: true
+        }
+      ]
+    });
+
+    return sendJson(res, 200, {
+      ok: true,
+      slug,
+      templateId: record.templateId,
+      previewUrl,
+      vslUrl,
+      expiresAt: record.expiresAt,
+      validation,
+      enrichmentSource: business.enrichmentSource,
+      ghlSync
+    });
+  } catch (err) {
+    return sendJson(res, err.statusCode || 500, {
+      ok: false,
+      code: err.code || undefined,
+      shareUrl: err.shareUrl || undefined,
+      query: err.query || undefined,
+      candidates: err.candidates || undefined,
+      error: err.message
+    });
+  }
+}
+
+async function handleTrackView(req, res) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+  }
+
+  const slug = String(body.slug || '').trim();
+  const ua = req.headers['user-agent'] || '';
+  if (!slug) return sendJson(res, 400, { ok: false, error: 'slug is required' });
+
+  if (store.isLikelyBot(ua) && !body.forceHumanTest) {
+    return sendJson(res, 200, { ok: true, ignored: 'bot_user_agent' });
+  }
+
+  const result = store.recordView(slug, { userAgent: ua });
+  if (!result) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
+
+  let ghlSync = { skipped: true };
+  if (result.firstHumanView) {
+    ghlSync = await ghl.syncMockupViewed({ contactId: result.record.business.contactId });
+    await ghl.notifyDiscord({
+      title: `HOT LEAD VIEWED MOCKUP: ${result.record.business.businessName}`,
+      description: `Prospect just opened their personalized website preview!`,
+      color: 0xf97316,
+      fields: [
+        { name: 'Location', value: result.record.business.location, inline: true },
+        { name: 'Phone', value: result.record.business.phone, inline: true },
+        { name: 'Preview', value: `${getBaseUrl(req)}/m/${slug}`, inline: false }
+      ]
+    });
+  }
+
+  return sendJson(res, 200, {
+    ok: true,
+    slug,
+    views: result.record.stats.views,
+    firstHumanView: result.firstHumanView,
+    ghlSync
+  });
+}
+
+async function handleTrackVsl(req, res) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+  }
+
+  const slug = String(body.slug || '').trim();
+  if (!slug) return sendJson(res, 400, { ok: false, error: 'slug is required' });
+
+  const result = store.recordVslEvent(slug, {
+    percent: body.percent,
+    clicked: body.clicked !== false
+  });
+  if (!result) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
+
+  const ghlSync = await ghl.syncVslEngagement({
+    contactId: result.record.business.contactId,
+    percent: result.record.stats.maxVslPercent,
+    clicked: result.firstVslClick
+  });
+
+  if (result.firstVslClick || Number(body.percent) >= 75) {
+    await ghl.notifyDiscord({
+      title: `VSL Engagement (${result.record.stats.maxVslPercent}%): ${result.record.business.businessName}`,
+      description: `Prospect clicked into the 2 minute walkthrough!`,
+      color: 0x3b82f6,
+      fields: [
+        { name: 'Phone', value: result.record.business.phone, inline: true },
+        { name: 'Max Watch', value: `${result.record.stats.maxVslPercent}%`, inline: true }
+      ]
+    });
+  }
+
+  return sendJson(res, 200, {
+    ok: true,
+    slug,
+    vslClicks: result.record.stats.vslClicks,
+    maxVslPercent: result.record.stats.maxVslPercent,
+    ghlSync
+  });
+}
+
+async function handleSwitchTemplate(req, res, slug) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+  }
+
+  const rec = store.getMockup(slug);
+  if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
+
+  const tpl = String(body.template || '');
+  if (!['1', '2', '3'].includes(tpl)) {
+    return sendJson(res, 400, { ok: false, error: 'template must be 1, 2, or 3' });
+  }
+
+  rec.templateId = tpl;
+  const { validation } = renderMockup(rec);
+  if (!validation.ok) {
+    return sendJson(res, 422, { ok: false, error: 'Validation failed', issues: validation.issues });
+  }
+
+  store.saveMockup(rec);
+  return sendJson(res, 200, { ok: true, slug, templateId: tpl, validation });
+}
+
+async function handleTogglePhotos(req, res, slug) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+  }
+
+  const rec = store.getMockup(slug);
+  if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
+
+  rec.business.useGooglePhotos = Boolean(body.useGooglePhotos);
+  store.saveMockup(rec);
+  return sendJson(res, 200, {
+    ok: true,
+    slug,
+    useGooglePhotos: rec.business.useGooglePhotos
+  });
+}
+
+function getIntegrationsStatus() {
+  return {
+    ghl: Boolean(config.GHL_SUBACCOUNT_TOKEN),
+    googlePlaces: Boolean(config.GOOGLE_PLACES_API_KEY),
+    aiCopy: config.GEMINI_API_KEY ? `gemini (${config.GEMINI_MODEL})` : config.OPENAI_API_KEY ? `openai (${config.OPENAI_MODEL})` : 'deterministic',
+    discord: Boolean(config.DISCORD_WEBHOOK_URL)
+  };
+}
+
+async function handleRequest(req, res) {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = urlObj.pathname;
+
+  if (pathname.startsWith('/api/')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-webhook-secret');
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+  }
+
+  if (req.method === 'GET' && pathname.startsWith('/static/')) {
+    return serveStaticAsset(req, res, pathname);
+  }
+
+  // Live Google Place Photo proxy
+  const photoMatch = pathname.match(/^\/api\/photo\/([a-z0-9-]+)\/(\d+)$/i);
+  if (req.method === 'GET' && photoMatch) {
+    return handlePhotoProxy(req, res, photoMatch[1], photoMatch[2], urlObj);
+  }
+
+  if (req.method === 'GET' && pathname === '/health') {
+    return sendJson(res, 200, {
+      ok: true,
+      service: 'lovoson-mockup-engine',
+      templates: ['1', '2', '3'],
+      ttlDays: config.MOCKUP_TTL_DAYS,
+      integrations: getIntegrationsStatus()
+    });
+  }
+
+  if (req.method === 'GET' && pathname === '/') {
+    res.writeHead(302, { Location: '/admin' });
+    res.end();
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/admin') {
+    if (!requireAdmin(req, res)) return;
+    const html = renderAdminPage({
+      baseUrl: getBaseUrl(req),
+      integrations: getIntegrationsStatus(),
+      webhookProtected: Boolean(config.WEBHOOK_SECRET && !config.ADMIN_PASSWORD)
+    });
+    return sendHtml(res, 200, html);
+  }
+
+  const mockupMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/?$/i);
+  if (req.method === 'GET' && mockupMatch) {
+    const rec = store.getMockup(mockupMatch[1]);
+    if (!rec) {
+      return sendHtml(res, 404, renderExpiredPage(null));
+    }
+    if (store.isExpired(rec)) {
+      return sendHtml(res, 410, renderExpiredPage(rec));
+    }
+    const { html, validation } = renderMockup(rec);
+    if (!validation.ok) {
+      return sendJson(res, 500, { ok: false, error: 'Template validation failed', issues: validation.issues });
+    }
+    return sendHtml(res, 200, html);
+  }
+
+  const vslMatch = pathname.match(/^\/vsl\/([a-z0-9-]+)\/?$/i);
+  if (req.method === 'GET' && vslMatch) {
+    const rec = store.getMockup(vslMatch[1]);
+    if (!rec) {
+      res.writeHead(302, { Location: config.VSL_DESTINATION_URL });
+      res.end();
+      return;
+    }
+    return sendHtml(res, 200, renderVslWrapperPage(rec));
+  }
+
+  if (req.method === 'POST' && pathname === '/api/lookup') {
+    if (!requireAdmin(req, res)) return;
+    return handleLookup(req, res);
+  }
+  if (req.method === 'POST' && pathname === '/api/generate') {
+    return handleGenerate(req, res);
+  }
+  if (req.method === 'POST' && pathname === '/api/track/view') {
+    return handleTrackView(req, res);
+  }
+  if (req.method === 'POST' && pathname === '/api/track/vsl') {
+    return handleTrackVsl(req, res);
+  }
+  if (req.method === 'GET' && pathname === '/api/mockups') {
+    if (!requireAdmin(req, res)) return;
+    return sendJson(res, 200, { ok: true, mockups: store.listMockups() });
+  }
+
+  const switchMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/template$/i);
+  if (req.method === 'POST' && switchMatch) {
+    if (!requireAdmin(req, res)) return;
+    return handleSwitchTemplate(req, res, switchMatch[1]);
+  }
+
+  const photoToggleMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/photos$/i);
+  if (req.method === 'POST' && photoToggleMatch) {
+    if (!requireAdmin(req, res)) return;
+    return handleTogglePhotos(req, res, photoToggleMatch[1]);
+  }
+
+  const deleteMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)$/i);
+  if (req.method === 'DELETE' && deleteMatch) {
+    if (!requireAdmin(req, res)) return;
+    const ok = store.deleteMockup(deleteMatch[1]);
+    return sendJson(res, ok ? 200 : 404, { ok });
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Not Found');
+}
+
+const server = http.createServer((req, res) => {
+  handleRequest(req, res).catch(err => {
+    if (!res.headersSent) {
+      sendJson(res, 500, { ok: false, error: err.message });
+    }
+  });
+});
+
+if (require.main === module) {
+  server.listen(config.PORT, config.HOST, () => {
+    console.log(`[lovoson-mockup-engine] running at http://127.0.0.1:${config.PORT}`);
+    console.log(`[lovoson-mockup-engine] admin dashboard: http://127.0.0.1:${config.PORT}/admin`);
+  });
+}
+
+module.exports = { server, handleRequest };

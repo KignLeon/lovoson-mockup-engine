@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{BUSINESS_NAME}} | {{TAGLINE}}</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta property="og:title" content="{{BUSINESS_NAME}} | {{TAGLINE}}">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:image" content="{{HERO_IMAGE_URL}}">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' rx='8' fill='%230c0c0c'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dy='.35em' font-family='Arial Black,sans-serif' font-weight='900' font-size='14' fill='%23f97316'%3E{{FAVICON_TEXT}}%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/template-1/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .hero-split-inner{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;padding:80px 0 60px;min-height:100vh}
+    @media(max-width:900px){.hero-split-inner{grid-template-columns:1fr;padding:100px 0 60px}.hero-right{display:none}}
+    .anim-fade-up:nth-child(1){transition-delay:0s}
+    .anim-fade-up:nth-child(2){transition-delay:.08s}
+    .anim-fade-up:nth-child(3){transition-delay:.16s}
+    .anim-fade-up:nth-child(4){transition-delay:.24s}
+    .anim-fade-up:nth-child(5){transition-delay:.32s}
+    .anim-fade-up:nth-child(6){transition-delay:.40s}
+    .nav-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+    .nav-logo img{height:44px;width:44px;border-radius:10px;object-fit:contain}
+    .nav-logo-text{font-weight:800;font-size:1.05rem;letter-spacing:.02em;color:#fff;white-space:nowrap}
+    .footer-brand-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+    .footer-brand-row .footer-logo{height:44px;width:44px;border-radius:10px;margin:0}
+  </style>
+  {{MOCKUP_HEAD_INJECT}}
+</head>
+<body>
+
+<!-- ░░ PRELOADER ░░ -->
+<div class="preloader" id="preloader">
+  <div class="preloader-inner">
+    <div class="preloader-logo"><img src="{{LOGO_PATH}}" alt="Loading {{BUSINESS_NAME}}"></div>
+    <div class="preloader-bar"></div>
+  </div>
+</div>
+
+<!-- ░░ AURORA ░░ -->
+<div class="aurora-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- ░░ TOP BAR ░░ -->
+<div class="top-bar">
+  <div class="container">
+    <div class="top-bar-inner">
+      <div class="top-bar-left">
+        <a href="tel:{{PHONE_RAW}}"><i class="fas fa-phone"></i> {{PHONE}}</a>
+        <span><i class="fas fa-map-marker-alt"></i> {{LOCATION}}</span>
+      </div>
+      <div class="top-bar-right">
+        <span><i class="fas fa-clock"></i> {{HOURS}}</span>
+        <a href="#quote-modal"><i class="fas fa-bolt"></i> {{SOCIAL_HANDLE}}</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ NAVBAR ░░ -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo" aria-label="{{BUSINESS_NAME}} Home">
+        <img src="{{LOGO_PATH}}" alt="{{BUSINESS_NAME}} Logo">
+        <span class="nav-logo-text">{{BUSINESS_NAME}}</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#hero" class="active">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#areas">Areas</a></li>
+        <li><a href="#quote-modal" class="nav-cta"><i class="fas fa-phone"></i> {{CTA_TEXT}}</a></li>
+      </ul>
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle mobile menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ░░ HERO ░░ -->
+<section class="hero" id="hero">
+  <div class="hero-bg"><img src="{{HERO_IMAGE_URL}}" alt="{{HERO_IMAGE_ALT}}"></div>
+  <div class="hero-overlay"></div>
+  <div class="container">
+    <div class="hero-split-inner">
+      <div class="hero-content">
+        <div class="hero-badge" style="opacity:0;animation:fadeSlideDown .6s .2s forwards">
+          <i class="fas fa-shield-halved"></i> {{HERO_BADGE_TEXT}}
+        </div>
+        <h1 style="opacity:0;animation:fadeSlideDown .7s .35s forwards">
+          {{HERO_HEADLINE_1}}<br><span class="text-gradient">{{HERO_HEADLINE_2}}</span><br>{{HERO_HEADLINE_3}}
+        </h1>
+        <p class="hero-sub" style="opacity:0;animation:fadeSlideDown .7s .5s forwards">
+          {{HERO_SUBHEADLINE}}
+        </p>
+        <div class="hero-actions" style="opacity:0;animation:fadeSlideDown .7s .65s forwards">
+          <a href="tel:{{PHONE_RAW}}" class="btn btn-glow btn-lg"><i class="fas fa-phone"></i> {{PHONE}}</a>
+          <a href="#quote-modal" class="btn btn-outline btn-lg"><i class="fas fa-calendar-check"></i> {{CTA_TEXT}}</a>
+        </div>
+        <div class="hero-trust-row" style="opacity:0;animation:fadeSlideDown .7s .8s forwards">
+          <div class="hero-trust-chip"><i class="fas fa-star"></i> {{TRUST_BADGE_1}}</div>
+          <div class="hero-trust-chip"><i class="fas fa-check-circle"></i> {{TRUST_BADGE_2}}</div>
+          <div class="hero-trust-chip"><i class="fas fa-bolt"></i> {{TRUST_BADGE_3}}</div>
+          <div class="hero-trust-chip"><i class="fas fa-tag"></i> {{TRUST_BADGE_4}}</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-form-card">
+          <h3>{{FORM_HEADING}}</h3>
+          <p class="hero-form-sub">{{FORM_SUBHEADING}}</p>
+          <form id="hero-quote-form" action="#demo-submit" method="POST">
+            <input type="hidden" name="source" value="website-hero-form">
+            <div class="form-group"><label>Full Name</label><input type="text" name="name" placeholder="Your Name" required></div>
+            <div class="form-row">
+              <div class="form-group"><label>Phone</label><input type="tel" name="phone" placeholder="{{PHONE_PLACEHOLDER}}" required></div>
+              <div class="form-group"><label>City / Town</label><input type="text" name="city" placeholder="{{CITY_PLACEHOLDER}}"></div>
+            </div>
+            <div class="form-group">
+              <label>Service Needed</label>
+              <select name="service">
+                <option value="">Select a Service</option>
+                <option>{{SERVICE_1}}</option>
+                <option>{{SERVICE_2}}</option>
+                <option>{{SERVICE_3}}</option>
+                <option>{{SERVICE_4}}</option>
+                <option>{{SERVICE_5}}</option>
+                <option>{{SERVICE_6}}</option>
+                <option>Other / Not Sure</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-glow btn-full"><i class="fas fa-paper-plane"></i> {{FORM_SUBMIT_TEXT}}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ MARQUEE ░░ -->
+<div class="svc-marquee-wrap" aria-hidden="true">
+  <div class="svc-marquee-track">
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_1}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_2}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_3}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_4}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_5}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_6}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-shield-halved"></i> {{TRUST_BADGE_2}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_1}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_2}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_3}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_4}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_5}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-tools"></i> {{SERVICE_6}}</span><span class="svc-chip-sep">·</span>
+    <span class="svc-chip"><i class="fas fa-shield-halved"></i> {{TRUST_BADGE_2}}</span><span class="svc-chip-sep">·</span>
+  </div>
+</div>
+
+<!-- ░░ STATS ░░ -->
+<div class="stats-bar">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card anim-fade-up">
+        <div class="stat-number"><span>{{STAT_1_NUMBER}}</span>{{STAT_1_SUFFIX}}</div>
+        <div class="stat-label">{{STAT_1_LABEL}}</div>
+      </div>
+      <div class="stat-card anim-fade-up">
+        <div class="stat-number"><span>{{STAT_2_NUMBER}}</span>{{STAT_2_SUFFIX}}</div>
+        <div class="stat-label">{{STAT_2_LABEL}}</div>
+      </div>
+      <div class="stat-card anim-fade-up">
+        <div class="stat-number"><span>{{STAT_3_NUMBER}}</span>{{STAT_3_SUFFIX}}</div>
+        <div class="stat-label">{{STAT_3_LABEL}}</div>
+      </div>
+      <div class="stat-card anim-fade-up">
+        <div class="stat-number"><span>{{STAT_4_NUMBER}}</span>{{STAT_4_SUFFIX}}</div>
+        <div class="stat-label">{{STAT_4_LABEL}}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ SERVICES ░░ -->
+<section class="section" id="services">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-tag"><i class="fas fa-tools"></i> What We Do</div>
+      <h2>Our <span class="text-gradient">Core Services</span></h2>
+      <p>{{SERVICES_INTRO}}</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_1_IMAGE}}" alt="{{SERVICE_1_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas {{TRADE_ICON}}"></i></div>
+          <h3>{{SERVICE_1}}</h3>
+          <p>{{SERVICE_1_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_1}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_2_IMAGE}}" alt="{{SERVICE_2_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas fa-search"></i></div>
+          <h3>{{SERVICE_2}}</h3>
+          <p>{{SERVICE_2_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_2}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_3_IMAGE}}" alt="{{SERVICE_3_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas fa-wrench"></i></div>
+          <h3>{{SERVICE_3}}</h3>
+          <p>{{SERVICE_3_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_3}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_4_IMAGE}}" alt="{{SERVICE_4_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas fa-hammer"></i></div>
+          <h3>{{SERVICE_4}}</h3>
+          <p>{{SERVICE_4_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_4}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_5_IMAGE}}" alt="{{SERVICE_5_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas fa-shield-halved"></i></div>
+          <h3>{{SERVICE_5}}</h3>
+          <p>{{SERVICE_5_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_5}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="service-card anim-fade-up">
+        <img src="{{SERVICE_6_IMAGE}}" alt="{{SERVICE_6_IMAGE_ALT}}" loading="lazy">
+        <div class="service-card-body">
+          <div class="service-card-icon"><i class="fas fa-bolt"></i></div>
+          <h3>{{SERVICE_6}}</h3>
+          <p>{{SERVICE_6_DESC}}</p>
+        </div>
+        <a href="#quote-modal" class="service-card-arrow" aria-label="Request quote for {{SERVICE_6}}"><i class="fas fa-arrow-right"></i></a>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:40px">
+      <a href="#quote-modal" class="btn btn-outline"><i class="fas fa-arrow-right"></i> Request a Free Estimate</a>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ IMPACT BAR ░░ -->
+<div class="impact-bar">
+  <div class="container">
+    <h2 class="anim-fade-up">{{IMPACT_HEADLINE}}</h2>
+    <p>{{IMPACT_SUBTEXT}}</p>
+    <div style="margin-top:28px">
+      <a href="tel:{{PHONE_RAW}}" class="btn btn-glow btn-lg"><i class="fas fa-phone"></i> {{IMPACT_CTA}}</a>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ PROCESS ░░ -->
+<section class="section section-dark" id="process">
+  <div class="container">
+    <div class="section-header center anim-fade-up">
+      <div class="section-tag"><i class="fas fa-list-check"></i> How It Works</div>
+      <h2>{{PROCESS_HEADLINE}}</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-step anim-fade-up">
+        <div class="process-num">1</div>
+        <h4>{{PROCESS_1_TITLE}}</h4>
+        <p>{{PROCESS_1_DESC}}</p>
+      </div>
+      <div class="process-step anim-fade-up">
+        <div class="process-num">2</div>
+        <h4>{{PROCESS_2_TITLE}}</h4>
+        <p>{{PROCESS_2_DESC}}</p>
+      </div>
+      <div class="process-step anim-fade-up">
+        <div class="process-num">3</div>
+        <h4>{{PROCESS_3_TITLE}}</h4>
+        <p>{{PROCESS_3_DESC}}</p>
+      </div>
+      <div class="process-step anim-fade-up">
+        <div class="process-num">4</div>
+        <h4>{{PROCESS_4_TITLE}}</h4>
+        <p>{{PROCESS_4_DESC}}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ REVIEWS TICKER ░░ -->
+<div class="review-ticker-wrap" aria-label="Customer reviews">
+  <div class="review-ticker-track">
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_1_TEXT}}"</div><div class="ticker-author">{{REVIEW_1_AUTHOR}}</div><div class="ticker-location">{{REVIEW_1_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_2_TEXT}}"</div><div class="ticker-author">{{REVIEW_2_AUTHOR}}</div><div class="ticker-location">{{REVIEW_2_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_3_TEXT}}"</div><div class="ticker-author">{{REVIEW_3_AUTHOR}}</div><div class="ticker-location">{{REVIEW_3_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_4_TEXT}}"</div><div class="ticker-author">{{REVIEW_4_AUTHOR}}</div><div class="ticker-location">{{REVIEW_4_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_5_TEXT}}"</div><div class="ticker-author">{{REVIEW_5_AUTHOR}}</div><div class="ticker-location">{{REVIEW_5_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_6_TEXT}}"</div><div class="ticker-author">{{REVIEW_6_AUTHOR}}</div><div class="ticker-location">{{REVIEW_6_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_1_TEXT}}"</div><div class="ticker-author">{{REVIEW_1_AUTHOR}}</div><div class="ticker-location">{{REVIEW_1_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_2_TEXT}}"</div><div class="ticker-author">{{REVIEW_2_AUTHOR}}</div><div class="ticker-location">{{REVIEW_2_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_3_TEXT}}"</div><div class="ticker-author">{{REVIEW_3_AUTHOR}}</div><div class="ticker-location">{{REVIEW_3_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_4_TEXT}}"</div><div class="ticker-author">{{REVIEW_4_AUTHOR}}</div><div class="ticker-location">{{REVIEW_4_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_5_TEXT}}"</div><div class="ticker-author">{{REVIEW_5_AUTHOR}}</div><div class="ticker-location">{{REVIEW_5_LOCATION}}</div></div>
+    <div class="ticker-card"><div class="ticker-stars">★★★★★</div><div class="ticker-text">"{{REVIEW_6_TEXT}}"</div><div class="ticker-author">{{REVIEW_6_AUTHOR}}</div><div class="ticker-location">{{REVIEW_6_LOCATION}}</div></div>
+  </div>
+</div>
+
+<!-- ░░ REVIEWS GRID ░░ -->
+<section class="section section-alt" id="reviews">
+  <div class="container">
+    <div class="section-header center anim-fade-up">
+      <div class="section-tag"><i class="fas fa-star"></i> Reviews</div>
+      <h2>What Our <span class="text-gradient">Customers Say</span></h2>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card anim-fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p>"{{REVIEW_GRID_1_TEXT}}"</p>
+        <div class="review-author"><div class="review-avatar">{{REVIEW_GRID_1_INITIALS}}</div><div><strong>{{REVIEW_GRID_1_AUTHOR}}</strong><span>{{REVIEW_GRID_1_LOCATION}}</span></div></div>
+      </div>
+      <div class="review-card anim-fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p>"{{REVIEW_GRID_2_TEXT}}"</p>
+        <div class="review-author"><div class="review-avatar">{{REVIEW_GRID_2_INITIALS}}</div><div><strong>{{REVIEW_GRID_2_AUTHOR}}</strong><span>{{REVIEW_GRID_2_LOCATION}}</span></div></div>
+      </div>
+      <div class="review-card anim-fade-up">
+        <div class="review-stars">★★★★★</div>
+        <p>"{{REVIEW_GRID_3_TEXT}}"</p>
+        <div class="review-author"><div class="review-avatar">{{REVIEW_GRID_3_INITIALS}}</div><div><strong>{{REVIEW_GRID_3_AUTHOR}}</strong><span>{{REVIEW_GRID_3_LOCATION}}</span></div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn btn-outline" id="open-review-btn"><i class="fas fa-star"></i> Leave Us a Review</button>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ SERVICE AREAS ░░ -->
+<section class="section section-dark" id="areas">
+  <div class="container">
+    <div class="section-header anim-fade-up">
+      <div class="section-tag"><i class="fas fa-map-marker-alt"></i> Coverage</div>
+      <h2>Serving All of <span class="text-gradient">{{LOCATION}}</span></h2>
+      <p>{{AREAS_INTRO}}</p>
+    </div>
+    <div class="geo-chips anim-fade-up">
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_1}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_2}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_3}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_4}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_5}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_6}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_7}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_8}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_9}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_10}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_11}}</div>
+      <div class="geo-chip"><i class="fas fa-location-dot"></i> {{AREA_12}}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ CTA BANNER ░░ -->
+<section class="cta-banner" id="contact">
+  <div class="container" style="text-align:center">
+    <div class="section-tag" style="margin:0 auto 20px"><i class="fas fa-phone"></i> Contact Us</div>
+    <h2 class="anim-fade-up">{{CTA_HEADLINE}}</h2>
+    <p class="anim-fade-up" style="margin-bottom:30px">{{CTA_SUBTEXT}}</p>
+    <div class="anim-fade-up" style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a href="tel:{{PHONE_RAW}}" class="btn btn-glow btn-lg"><i class="fas fa-phone"></i> {{PHONE}}</a>
+      <a href="#quote-modal" class="btn btn-chrome btn-lg"><i class="fas fa-calendar"></i> Schedule Online</a>
+    </div>
+  </div>
+</section>
+
+<!-- ░░ FOOTER ░░ -->
+<footer class="footer">
+  <div class="pit-stripe"></div>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-brand-row">
+          <img src="{{LOGO_PATH}}" alt="{{BUSINESS_NAME}}" class="footer-logo">
+          <strong style="color:#fff;font-size:1.1rem">{{BUSINESS_NAME}}</strong>
+        </div>
+        <p>{{FOOTER_TAGLINE}}</p>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <a href="{{GOOGLE_REVIEW_URL}}" target="_blank" rel="noopener" class="social-btn" aria-label="Google"><i class="fab fa-google"></i></a>
+          <a href="tel:{{PHONE_RAW}}" class="social-btn" aria-label="Phone"><i class="fas fa-phone"></i></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <h4>Services</h4>
+        <a href="#services">{{SERVICE_1}}</a>
+        <a href="#services">{{SERVICE_2}}</a>
+        <a href="#services">{{SERVICE_3}}</a>
+        <a href="#services">{{SERVICE_4}}</a>
+        <a href="#services">{{SERVICE_5}}</a>
+      </div>
+      <div class="footer-links">
+        <h4>Company</h4>
+        <a href="#hero">Home</a>
+        <a href="#process">Our Process</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#quote-modal">Get a Quote</a>
+      </div>
+      <div class="footer-links">
+        <h4>Contact</h4>
+        <a href="tel:{{PHONE_RAW}}"><i class="fas fa-phone" style="width:16px;color:var(--orange-bright)"></i> {{PHONE}}</a>
+        <span><i class="fas fa-map-marker-alt" style="width:16px;color:var(--orange-bright)"></i> {{LOCATION}}</span>
+        <span><i class="fas fa-clock" style="width:16px;color:var(--orange-bright)"></i> {{HOURS}}</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; {{YEAR}} {{BUSINESS_NAME}}. All rights reserved. | {{FOOTER_LEGAL}}</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ░░ MOBILE STICKY ░░ -->
+<div class="mobile-sticky-bar" id="mobile-sticky">
+  <a href="tel:{{PHONE_RAW}}" class="sticky-btn sticky-btn-primary"><i class="fas fa-phone"></i> Call Now</a>
+  <a href="#quote-modal" class="sticky-btn" id="sticky-quote-btn"><i class="fas fa-calendar"></i> Quote</a>
+  <button class="sticky-btn sticky-btn-review" id="sticky-review-btn"><i class="fas fa-star"></i> Review</button>
+</div>
+
+<!-- ░░ CHAT WIDGET ░░ -->
+<div class="wa-chat-widget" id="wa-chat-widget">
+  <div class="wa-notif-bubble" id="wa-notif-bubble">
+    <span id="wa-notif-text">{{CHAT_NOTIF_DEFAULT}}</span>
+    <div class="wa-notif-arrow"></div>
+  </div>
+  <button class="wa-fab" id="wa-fab" aria-label="Open chat">
+    <div class="wa-pulse"></div>
+    <i class="fas fa-comment-dots"></i>
+  </button>
+  <div class="wa-chat-window" id="wa-chat-window">
+    <div class="wa-chat-header">
+      <div class="wa-header-info">
+        <div class="wa-avatar">
+          <img src="{{LOGO_PATH}}" alt="{{BUSINESS_NAME}} Chat">
+          <div class="wa-online"></div>
+        </div>
+        <div>
+          <strong>{{BUSINESS_NAME}}</strong>
+          <span class="wa-status">Online · Typically replies fast</span>
+        </div>
+      </div>
+      <button class="wa-close" id="wa-close" aria-label="Close chat">×</button>
+    </div>
+    <div class="wa-chat-body" id="wa-chat-body">
+      <div class="wa-msg wa-msg-bot">
+        <p>{{CHAT_WELCOME_MESSAGE}}</p>
+        <span class="wa-time">Now</span>
+      </div>
+      <div id="wa-quick-replies" class="wa-quick-replies">
+        <button class="wa-quick" data-msg="{{QUICK_REPLY_1_MSG}}">{{QUICK_REPLY_1_LABEL}}</button>
+        <button class="wa-quick" data-msg="{{QUICK_REPLY_2_MSG}}">{{QUICK_REPLY_2_LABEL}}</button>
+        <button class="wa-quick" data-msg="{{QUICK_REPLY_3_MSG}}">{{QUICK_REPLY_3_LABEL}}</button>
+        <button class="wa-quick" data-msg="{{QUICK_REPLY_4_MSG}}">{{QUICK_REPLY_4_LABEL}}</button>
+      </div>
+    </div>
+    <div class="wa-chat-input">
+      <input type="text" id="wa-input" placeholder="Type a message..." aria-label="Chat message">
+      <button class="wa-send" id="wa-send" aria-label="Send message"><i class="fas fa-paper-plane"></i></button>
+    </div>
+    <div class="wa-footer">
+      <a href="tel:{{PHONE_RAW}}" class="wa-redirect"><i class="fas fa-phone"></i> Prefer to call? {{PHONE}}</a>
+    </div>
+  </div>
+</div>
+
+<!-- ░░ QUOTE MODAL ░░ -->
+<div class="modal-overlay" id="quote-modal" role="dialog" aria-modal="true" aria-label="{{FORM_HEADING}}">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+    <h2><i class="fas fa-tag" style="color:var(--orange-bright)"></i> {{FORM_HEADING}}</h2>
+    <p>{{FORM_SUBHEADING}}</p>
+    <form id="quote-form" action="#demo-submit" method="POST">
+      <input type="hidden" name="source" value="website-quote-modal">
+      <div class="form-row">
+        <div class="form-group"><label>Name</label><input type="text" name="name" placeholder="Your Name" required></div>
+        <div class="form-group"><label>Phone</label><input type="tel" name="phone" placeholder="{{PHONE_PLACEHOLDER}}" required></div>
+      </div>
+      <div class="form-group"><label>Service Needed</label>
+        <select name="service">
+          <option value="">Select a Service</option>
+          <option>{{SERVICE_1}}</option>
+          <option>{{SERVICE_2}}</option>
+          <option>{{SERVICE_3}}</option>
+          <option>{{SERVICE_4}}</option>
+          <option>{{SERVICE_5}}</option>
+          <option>{{SERVICE_6}}</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message (Optional)</label><textarea name="message" rows="3" placeholder="Describe your job briefly..."></textarea></div>
+      <button type="submit" class="btn btn-glow btn-full"><i class="fas fa-paper-plane"></i> {{FORM_SUBMIT_TEXT}}</button>
+    </form>
+  </div>
+</div>
+
+<!-- ░░ REVIEW MODAL ░░ -->
+<div class="modal-overlay" id="review-modal" role="dialog" aria-modal="true" aria-label="Leave a review">
+  <div class="modal">
+    <button class="modal-close" id="review-modal-close" aria-label="Close">×</button>
+    <div class="review-modal-inner">
+      <div id="review-step-1" class="review-step">
+        <div class="review-modal-icon">⭐</div>
+        <h2>Rate Your Experience</h2>
+        <p>How did {{BUSINESS_NAME}} do on your job?</p>
+        <div class="star-rating" id="star-rating" role="group" aria-label="Star rating">
+          <button class="star" data-value="1" aria-label="1 star">★</button>
+          <button class="star" data-value="2" aria-label="2 stars">★</button>
+          <button class="star" data-value="3" aria-label="3 stars">★</button>
+          <button class="star" data-value="4" aria-label="4 stars">★</button>
+          <button class="star" data-value="5" aria-label="5 stars">★</button>
+        </div>
+      </div>
+      <div id="review-step-feedback" class="review-step hidden">
+        <div class="review-modal-icon">🙏</div>
+        <h2>We're Sorry!</h2>
+        <p>Tell us what we can improve so our team can make it right immediately.</p>
+        <form id="private-feedback-form">
+          <div class="form-group"><label>Your Feedback</label><textarea name="feedback" rows="4" placeholder="Tell us what happened..."></textarea></div>
+          <div class="form-group"><label>Your Name (Optional)</label><input type="text" name="name" placeholder="Your Name"></div>
+          <button type="submit" class="btn btn-glow btn-full">Send Feedback</button>
+        </form>
+        <button class="btn btn-outline btn-full" id="review-skip-btn" style="margin-top:10px">Skip</button>
+      </div>
+      <div id="review-step-google" class="review-step hidden">
+        <div class="review-modal-icon">⭐</div>
+        <h2>Awesome! Share It!</h2>
+        <p>We are glad you had a great experience! Please share it on Google to help local neighbors find us.</p>
+        <a href="{{GOOGLE_REVIEW_URL}}" target="_blank" rel="noopener" class="btn btn-glow btn-full" style="margin-top:12px"><i class="fab fa-google"></i> Leave Google Review</a>
+      </div>
+      <div id="review-step-done" class="review-step hidden">
+        <div class="review-modal-icon">✅</div>
+        <h2>Thank You!</h2>
+        <p>Your feedback means the world to us. We appreciate your trust.</p>
+        <button class="btn btn-glow btn-full" id="review-done-close" style="margin-top:12px">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@keyframes fadeSlideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<script src="/static/template-1/js/main.js" defer></script>
+{{MOCKUP_BODY_INJECT}}
+</body>
+</html>

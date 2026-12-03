@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{BUSINESS_NAME}} | {{TAGLINE}}</title>
+    <meta name="description" content="{{META_DESCRIPTION}}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='%23111111'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dy='.35em' font-family='Oswald,Arial Black,sans-serif' font-weight='900' font-size='15' fill='%23FFD60A'%3E{{FAVICON_TEXT}}%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{BUSINESS_NAME}} | {{TAGLINE}}">
+    <meta property="og:description" content="{{META_DESCRIPTION}}">
+    <meta property="og:image" content="{{HERO_IMAGE_URL}}">
+    <meta property="og:type" content="website">
+
+    <!-- Design System -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        action: '#D90429',
+                        highlight: '#FFD60A',
+                        ink: '#111111',
+                        canvas: '#FFFFFF',
+                        structure: '#E5E5E5',
+                        trust: '#2B9348',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Oswald', 'sans-serif'],
+                        mono: ['Roboto Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'solid': '4px 4px 0px 0px #111111',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Oswald:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/template-2/css/style.css">
+    {{MOCKUP_HEAD_INJECT}}
+</head>
+
+<body class="bg-canvas text-ink">
+
+    <!-- Navbar -->
+    <nav class="bg-canvas border-b-2 border-ink fixed w-full z-50">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+            <div class="flex justify-between h-24 items-center">
+                <!-- Brand Badge -->
+                <a href="#top" class="flex items-center gap-4 group">
+                    <div class="bg-ink text-white p-2.5 border-2 border-ink group-hover:bg-action group-hover:border-ink transition-colors">
+                        <i class="fas {{TRADE_ICON}} text-2xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-2xl md:text-3xl font-heading font-bold uppercase tracking-tighter leading-none text-ink group-hover:text-action transition-colors">{{BRAND_WORD_1}}</span>
+                        <span class="text-xs md:text-sm font-mono text-ink tracking-[0.22em] font-bold bg-highlight px-1 mt-0.5 w-max uppercase">{{BRAND_WORD_2}}</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex space-x-8 items-center font-heading font-medium text-lg uppercase tracking-wide text-ink">
+                    <a href="#top" class="text-action border-b-2 border-action">Home</a>
+                    <a href="#services" class="hover:text-action hover:-translate-y-1 transition-transform">Services</a>
+                    <a href="#about" class="hover:text-action hover:-translate-y-1 transition-transform">About</a>
+                    <a href="#reviews" class="hover:text-action hover:-translate-y-1 transition-transform">Reviews</a>
+                    <a href="#contact" class="hover:text-action hover:-translate-y-1 transition-transform">Contact</a>
+
+                    <div class="h-8 w-[2px] bg-ink/20"></div>
+
+                    <a href="tel:{{PHONE_RAW}}" class="flex items-center gap-2 group">
+                        <div class="bg-action text-white p-2 border-2 border-ink group-hover:bg-ink transition-colors">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="flex flex-col leading-none">
+                            <span class="font-bold font-heading text-xl text-ink group-hover:text-action transition-colors">{{PHONE}}</span>
+                            <span class="text-xs font-mono uppercase text-ink/60">Call Now</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Mobile Trigger -->
+                <button id="mobile-menu-btn" class="lg:hidden text-ink p-2 border-2 border-ink hover:bg-highlight transition-colors" aria-label="Toggle Menu">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="mobile-menu-wrapper lg:hidden flex flex-col pt-10 px-6 space-y-6">
+        <a href="#top" class="text-2xl font-bold text-action">Home</a>
+        <a href="#services" class="text-2xl font-bold text-white">Services</a>
+        <a href="#about" class="text-2xl font-bold text-white">About</a>
+        <a href="#reviews" class="text-2xl font-bold text-white">Reviews</a>
+        <a href="#contact" class="text-2xl font-bold text-white">Contact</a>
+        <a href="tel:{{PHONE_RAW}}" class="btn-primary w-full text-center mt-8 text-lg bg-action text-white font-heading font-bold uppercase border-2 border-ink">
+            <i class="fas fa-phone-alt mr-2"></i> Call {{PHONE}}
+        </a>
+    </div>
+
+    <!-- Hero Section -->
+    <header id="top" class="relative bg-canvas pt-36 pb-16 lg:pt-48 lg:pb-24 overflow-hidden border-b-4 border-ink">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+
+            <!-- Left Copy -->
+            <div class="z-10 relative">
+                <div class="inline-flex bg-highlight border-2 border-ink px-4 py-2 font-mono text-xs font-bold uppercase mb-6 shadow-solid items-center gap-2 w-max max-w-full">
+                    <i class="fas {{TRADE_ICON}}"></i>
+                    <span>{{HERO_BADGE_TEXT}}</span>
+                </div>
+                <h1 class="text-5xl sm:text-6xl lg:text-8xl mb-6 leading-[0.92] font-heading font-bold text-ink uppercase">
+                    {{HERO_HEADLINE_1}}<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-ink to-ink/80" style="-webkit-text-stroke: 2px #111;">{{HERO_HEADLINE_2}}</span>
+                </h1>
+                <p class="text-xl text-ink/80 mb-10 max-w-lg leading-relaxed font-medium pl-6 border-l-4 border-highlight">
+                    {{HERO_SUBHEADLINE}} <br>
+                    <span class="inline-block mt-2 bg-ink text-white px-2 py-0.5 font-bold mr-1">{{TRUST_BADGE_2}}</span>
+                    <span class="inline-block mt-2 bg-ink text-white px-2 py-0.5 font-bold mr-1">{{TRUST_BADGE_3}}</span>
+                    <span class="inline-block mt-2 bg-ink text-white px-2 py-0.5 font-bold">{{TRUST_BADGE_4}}</span>
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="tel:{{PHONE_RAW}}" class="btn-primary text-xl px-8 py-4 font-heading font-bold uppercase tracking-wider transition-all text-center">
+                        Call {{PHONE}}
+                    </a>
+                    <button data-trigger="modal" class="btn-secondary text-xl px-8 py-4 font-heading font-bold uppercase tracking-wider transition-all">
+                        {{CTA_TEXT}}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Image (Industrial Frame) -->
+            <div class="relative z-0 h-full min-h-[420px] hidden lg:block">
+                <div class="absolute inset-0 bg-ink translate-x-4 translate-y-4 border-2 border-ink"></div>
+                <div class="relative h-full w-full border-2 border-ink bg-white p-2">
+                    <img src="{{HERO_IMAGE_URL}}" class="w-full h-[460px] object-cover grayscale hover:grayscale-0 transition-all duration-500" alt="{{HERO_IMAGE_ALT}}">
+
+                    <!-- Experience Badge -->
+                    <div class="absolute -bottom-6 -left-6 bg-highlight border-2 border-ink p-4 shadow-solid">
+                        <div class="text-5xl font-heading font-bold text-ink leading-none">{{STAT_2_NUMBER}}{{STAT_2_SUFFIX}}</div>
+                        <div class="text-xs font-mono uppercase text-ink font-bold">{{STAT_2_LABEL}}</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Quick Form Bar: "The Junction Box" -->
+    <section class="relative z-30 -mt-8 px-4 mb-20">
+        <div class="max-w-[1400px] mx-auto">
+            <div class="bg-white border-4 border-ink shadow-[8px_8px_0px_0px_#D90429] p-3 md:p-5">
+                <form data-demo-form action="#demo-submit" method="POST" class="flex flex-col lg:flex-row gap-4 items-stretch">
+                    <div class="flex-1 flex flex-col md:flex-row gap-4">
+                        <div class="flex-1 relative">
+                            <label class="absolute -top-3 left-4 bg-white px-2 text-xs font-bold text-ink uppercase border-2 border-ink">Name</label>
+                            <input type="text" name="name" placeholder="YOUR NAME" required class="w-full h-14 bg-structure/20 border-2 border-ink px-4 font-mono text-sm font-bold text-ink focus:bg-highlight/10 focus:border-action focus:outline-none placeholder-ink/30">
+                        </div>
+                        <div class="flex-1 relative">
+                            <label class="absolute -top-3 left-4 bg-white px-2 text-xs font-bold text-ink uppercase border-2 border-ink">Phone</label>
+                            <input type="tel" name="phone" placeholder="{{PHONE_PLACEHOLDER}}" required class="w-full h-14 bg-structure/20 border-2 border-ink px-4 font-mono text-sm font-bold text-ink focus:bg-highlight/10 focus:border-action focus:outline-none placeholder-ink/30">
+                        </div>
+                        <div class="flex-1 relative">
+                            <label class="absolute -top-3 left-4 bg-white px-2 text-xs font-bold text-ink uppercase border-2 border-ink">Service</label>
+                            <select name="service" class="w-full h-14 bg-structure/20 border-2 border-ink px-4 font-mono text-sm font-bold text-ink focus:bg-highlight/10 focus:border-action focus:outline-none">
+                                <option value="">SELECT SERVICE</option>
+                                <option>{{SERVICE_1}}</option>
+                                <option>{{SERVICE_2}}</option>
+                                <option>{{SERVICE_3}}</option>
+                                <option>{{SERVICE_4}}</option>
+                                <option>{{SERVICE_5}}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="bg-action text-white h-14 px-8 font-heading font-bold uppercase tracking-wider text-xl border-2 border-ink hover:bg-ink hover:text-white transition-colors shadow-sm whitespace-nowrap">
+                        GET QUOTE <i class="fas {{TRADE_ICON}} ml-2"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Grid -->
+    <section id="services" class="py-24 bg-white relative border-b-2 border-ink">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                <div class="max-w-2xl">
+                    <h2 class="text-action font-mono font-bold tracking-widest uppercase mb-3 text-sm">Our Expertise</h2>
+                    <h3 class="text-5xl text-ink font-heading font-bold uppercase leading-none">Built Tough<br>{{TRADE_DISPLAY}} Services</h3>
+                </div>
+                <button data-trigger="modal" class="hidden md:inline-block border-2 border-ink px-8 py-4 font-heading font-bold uppercase tracking-wider hover:bg-highlight hover:shadow-solid transition-all text-ink">
+                    Request Estimate <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div data-trigger="modal" role="button" tabindex="0" class="cursor-pointer group bg-white border-2 border-ink p-0 hover:shadow-solid transition-all duration-300 hover:-translate-y-1">
+                    <div class="bg-highlight px-6 py-4 border-b-2 border-ink flex justify-between items-center">
+                        <span class="font-mono font-bold uppercase text-ink">01. Core Service</span>
+                        <i class="fas {{TRADE_ICON}} text-ink bg-white/30 p-2"></i>
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-heading font-bold text-ink mb-4 uppercase group-hover:text-action transition-colors">{{SERVICE_1}}</h4>
+                        <p class="text-ink/70 font-medium mb-8 leading-relaxed">{{SERVICE_1_DESC}}</p>
+                        <span class="inline-block text-ink font-bold border-b-2 border-action pb-1 group-hover:bg-action group-hover:text-white group-hover:border-ink transition-all px-1">Request Quote</span>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div data-trigger="modal" role="button" tabindex="0" class="cursor-pointer group bg-white border-2 border-ink p-0 hover:shadow-solid transition-all duration-300 hover:-translate-y-1">
+                    <div class="bg-structure px-6 py-4 border-b-2 border-ink flex justify-between items-center">
+                        <span class="font-mono font-bold uppercase text-ink">02. Specialist Work</span>
+                        <i class="fas fa-wrench text-ink bg-white/50 p-2"></i>
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-heading font-bold text-ink mb-4 uppercase group-hover:text-action transition-colors">{{SERVICE_2}}</h4>
+                        <p class="text-ink/70 font-medium mb-8 leading-relaxed">{{SERVICE_2_DESC}}</p>
+                        <span class="inline-block text-ink font-bold border-b-2 border-action pb-1 group-hover:bg-action group-hover:text-white group-hover:border-ink transition-all px-1">Request Quote</span>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div data-trigger="modal" role="button" tabindex="0" class="cursor-pointer group bg-white border-2 border-ink p-0 hover:shadow-solid transition-all duration-300 hover:-translate-y-1">
+                    <div class="bg-ink px-6 py-4 border-b-2 border-ink flex justify-between items-center">
+                        <span class="font-mono font-bold uppercase text-white">03. Fast Dispatch</span>
+                        <i class="fas fa-tools text-white bg-white/20 p-2"></i>
+                    </div>
+                    <div class="p-8">
+                        <h4 class="text-2xl font-heading font-bold text-ink mb-4 uppercase group-hover:text-action transition-colors">{{SERVICE_3}}</h4>
+                        <p class="text-ink/70 font-medium mb-8 leading-relaxed">{{SERVICE_3_DESC}}</p>
+                        <span class="inline-block text-ink font-bold border-b-2 border-action pb-1 group-hover:bg-action group-hover:text-white group-hover:border-ink transition-all px-1">Request Quote</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center md:hidden">
+                <button data-trigger="modal" class="inline-block w-full border-2 border-ink px-8 py-4 font-heading font-bold uppercase tracking-wider bg-highlight hover:shadow-solid transition-all text-ink">
+                    Request Free Estimate
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust/Numbers Section -->
+    <section class="py-20 bg-ink border-b-2 border-ink">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 grid grid-cols-2 md:grid-cols-4 gap-12 text-center">
+            <div class="border-r border-white/10 last:border-0">
+                <div class="text-5xl md:text-6xl font-heading font-bold text-highlight mb-2">{{STAT_1_NUMBER}}{{STAT_1_SUFFIX}}</div>
+                <div class="text-white font-mono uppercase text-sm tracking-wider">{{STAT_1_LABEL}}</div>
+            </div>
+            <div class="border-r border-white/10 last:border-0">
+                <div class="text-5xl md:text-6xl font-heading font-bold text-highlight mb-2">{{STAT_2_NUMBER}}{{STAT_2_SUFFIX}}</div>
+                <div class="text-white font-mono uppercase text-sm tracking-wider">{{STAT_2_LABEL}}</div>
+            </div>
+            <div class="border-r border-white/10 last:border-0">
+                <div class="text-5xl md:text-6xl font-heading font-bold text-highlight mb-2">{{STAT_3_NUMBER}}{{STAT_3_SUFFIX}}</div>
+                <div class="text-white font-mono uppercase text-sm tracking-wider">{{STAT_3_LABEL}}</div>
+            </div>
+            <div class="border-r border-white/10 last:border-0">
+                <div class="text-5xl md:text-6xl font-heading font-bold text-highlight mb-2">{{STAT_4_NUMBER}}{{STAT_4_SUFFIX}}</div>
+                <div class="text-white font-mono uppercase text-sm tracking-wider">{{STAT_4_LABEL}}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section id="about" class="py-24 bg-structure">
+        <div class="max-w-6xl mx-auto px-6 md:px-10">
+            <div class="bg-white border-2 border-ink p-8 md:p-16 shadow-solid grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-heading font-bold text-ink mb-6 uppercase leading-tight">Why {{CITY}}<br>Trusts {{BUSINESS_NAME}}</h2>
+                    <p class="text-lg text-ink/80 leading-relaxed mb-10 font-medium">
+                        {{ABOUT_PARAGRAPH_1}}
+                    </p>
+                    <button data-trigger="modal" class="btn-primary inline-flex items-center px-8 py-4 bg-action text-white font-heading font-bold uppercase hover:bg-ink transition-all">
+                        Get a Free Quote
+                    </button>
+                </div>
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="h-12 w-12 bg-highlight border-2 border-ink flex flex-col items-center justify-center shrink-0">
+                            <i class="fas fa-dollar-sign text-ink text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-xl text-ink uppercase mb-2">Upfront Pricing</h4>
+                            <p class="text-ink/70 text-sm">Clear written estimates before any work begins with zero surprise add ons.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="h-12 w-12 bg-white border-2 border-ink flex flex-col items-center justify-center shrink-0">
+                            <i class="fas fa-shield-alt text-trust text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-xl text-ink uppercase mb-2">{{TRUST_BADGE_2}}</h4>
+                            <p class="text-ink/70 text-sm">Experienced crews who respect your property and clean up every jobsite.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <div class="h-12 w-12 bg-ink border-2 border-ink flex flex-col items-center justify-center shrink-0">
+                            <i class="fas fa-map-marker-alt text-highlight text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-heading font-bold text-xl text-ink uppercase mb-2">Local {{CITY}} Pros</h4>
+                            <p class="text-ink/70 text-sm">Serving {{LOCATION}} directly. Real local pros, not an out of state call center.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reviews / Testimonials -->
+    <section id="reviews" class="py-24 bg-canvas border-b-2 border-ink">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <!-- Review Content -->
+            <div>
+                <h2 class="text-action font-mono uppercase tracking-widest text-sm font-bold mb-3">Client Reviews</h2>
+                <h3 class="text-5xl font-heading font-bold text-ink mb-8 uppercase">Proven Results in<br>{{CITY}}</h3>
+                <div class="prose text-ink/80 leading-relaxed text-lg">
+                    <p class="mb-6 font-medium">
+                        {{IMPACT_SUBTEXT}}
+                    </p>
+                    <div class="bg-structure p-10 border-2 border-ink shadow-solid italic relative mt-8">
+                        <i class="fas fa-quote-left text-ink/10 text-6xl absolute top-4 left-4"></i>
+                        <p class="mb-6 relative z-10 text-xl font-heading font-medium">"{{REVIEW_GRID_1_TEXT}}"</p>
+                        <div class="flex items-center gap-4 border-t border-ink/10 pt-4">
+                            <div class="font-bold text-ink uppercase font-mono tracking-wider">{{REVIEW_GRID_1_AUTHOR}}, {{REVIEW_GRID_1_LOCATION}}</div>
+                            <div class="flex text-highlight text-sm ml-auto bg-ink px-2 py-1">
+                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{GOOGLE_REVIEW_URL}}" target="_blank" rel="noopener" class="inline-block mt-10 border-2 border-ink px-8 py-3 font-heading font-bold uppercase tracking-wider hover:bg-highlight hover:shadow-solid transition-all text-ink">See Google Reviews</a>
+            </div>
+
+            <!-- Image/Visual -->
+            <div class="relative min-h-[460px] border-2 border-ink p-2 bg-white rotate-1 hover:rotate-0 transition-transform duration-500">
+                <img src="{{ABOUT_IMAGE_URL}}" class="w-full h-[460px] object-cover grayscale hover:grayscale-0 transition-all duration-500 border-2 border-ink" alt="{{BUSINESS_NAME}} crew at work">
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Area List -->
+    <section class="py-16 bg-structure border-b-2 border-ink">
+        <div class="max-w-7xl mx-auto px-6 md:px-10 text-center">
+            <h2 class="text-3xl font-heading font-bold text-ink mb-10 uppercase">Serving {{LOCATION}} &amp; Surrounding Areas</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_1}}</span>
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_2}}</span>
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_3}}</span>
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_4}}</span>
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_5}}</span>
+                <span class="px-6 py-3 bg-white border-2 border-ink text-ink font-mono font-bold uppercase">{{AREA_6}}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section id="contact" class="py-24 bg-white relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(#e5e5e5_1px,transparent_1px)] [background-size:16px_16px] opacity-50"></div>
+        <div class="max-w-5xl mx-auto px-6 md:px-10 relative z-10">
+            <div class="bg-ink p-8 md:p-16 border-2 border-ink shadow-solid flex flex-col md:flex-row gap-12 text-white">
+                <div class="md:w-1/2">
+                    <h3 class="text-4xl md:text-5xl font-heading font-bold mb-6 uppercase leading-none">{{CTA_HEADLINE}}<br><span class="text-highlight">Done Right.</span></h3>
+                    <p class="text-structure/80 mb-8 font-medium text-lg">{{CTA_SUBTEXT}}</p>
+                    <div class="space-y-4">
+                        <a href="tel:{{PHONE_RAW}}" class="flex items-center gap-4 group">
+                            <div class="bg-action p-3 border-2 border-white text-white"><i class="fas fa-phone-alt"></i></div>
+                            <div class="flex flex-col">
+                                <span class="text-xs uppercase tracking-widest text-white/60">Call Us Now</span>
+                                <span class="text-2xl font-bold font-heading group-hover:text-highlight transition-colors">{{PHONE}}</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="md:w-1/2 w-full">
+                    <form data-demo-form class="bg-white p-6 md:p-8 border-2 border-white space-y-4 shadow-[8px_8px_0px_0px_#D90429]" action="#demo-submit" method="POST">
+                        <h4 class="text-ink font-heading font-bold text-2xl uppercase mb-2">Message Us</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <input type="text" name="firstName" placeholder="FIRST NAME" required class="w-full bg-structure/30 border-2 border-ink p-3 font-mono text-sm focus:border-action focus:outline-none placeholder-ink/40 text-ink">
+                            <input type="text" name="lastName" placeholder="LAST NAME" required class="w-full bg-structure/30 border-2 border-ink p-3 font-mono text-sm focus:border-action focus:outline-none placeholder-ink/40 text-ink">
+                        </div>
+                        <input type="tel" name="phone" placeholder="PHONE NUMBER" required class="w-full bg-structure/30 border-2 border-ink p-3 font-mono text-sm focus:border-action focus:outline-none placeholder-ink/40 text-ink">
+                        <select name="service" class="w-full bg-structure/30 border-2 border-ink p-3 font-mono text-sm focus:border-action focus:outline-none text-ink">
+                            <option value="" disabled selected>SERVICE NEEDED?</option>
+                            <option>{{SERVICE_1}}</option>
+                            <option>{{SERVICE_2}}</option>
+                            <option>{{SERVICE_3}}</option>
+                            <option>{{SERVICE_4}}</option>
+                            <option>Other</option>
+                        </select>
+                        <button type="submit" class="w-full bg-action text-white py-4 font-heading font-bold uppercase tracking-widest border-2 border-ink hover:bg-ink transition-colors">Request Callback</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-ink text-white py-20 border-t-8 border-highlight">
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div>
+                <a href="#top" class="flex items-center gap-4 group mb-8">
+                    <div class="bg-white text-ink p-2.5 border-2 border-white group-hover:bg-action group-hover:text-white group-hover:border-white transition-colors">
+                        <i class="fas {{TRADE_ICON}} text-2xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-2xl font-heading font-bold uppercase tracking-tighter leading-none text-white group-hover:text-action transition-colors">{{BRAND_WORD_1}}</span>
+                        <span class="text-xs font-mono text-ink tracking-[0.22em] font-bold bg-highlight px-1 mt-0.5 w-max uppercase">{{BRAND_WORD_2}}</span>
+                    </div>
+                </a>
+                <p class="text-white/60 leading-relaxed mb-6 font-medium">{{FOOTER_TAGLINE}}</p>
+            </div>
+            <div>
+                <h4 class="font-heading font-bold text-highlight text-xl mb-6 uppercase tracking-wider">Services</h4>
+                <ul class="space-y-3 text-white/70 font-medium">
+                    <li><a href="#services" class="hover:text-action transition-colors hover:pl-2 duration-200">{{SERVICE_1}}</a></li>
+                    <li><a href="#services" class="hover:text-action transition-colors hover:pl-2 duration-200">{{SERVICE_2}}</a></li>
+                    <li><a href="#services" class="hover:text-action transition-colors hover:pl-2 duration-200">{{SERVICE_3}}</a></li>
+                    <li><a href="#services" class="hover:text-action transition-colors hover:pl-2 duration-200">{{SERVICE_4}}</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-heading font-bold text-highlight text-xl mb-6 uppercase tracking-wider">Company</h4>
+                <ul class="space-y-3 text-white/70 font-medium">
+                    <li><a href="#about" class="hover:text-action transition-colors hover:pl-2 duration-200">About Us</a></li>
+                    <li><a href="#reviews" class="hover:text-action transition-colors hover:pl-2 duration-200">Reviews</a></li>
+                    <li><a href="#contact" class="hover:text-action transition-colors hover:pl-2 duration-200">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-heading font-bold text-highlight text-xl mb-6 uppercase tracking-wider">Contact</h4>
+                <ul class="space-y-4 text-white/70 font-medium">
+                    <li class="flex items-start gap-3">
+                        <i class="fas fa-map-marker-alt text-action mt-1"></i>
+                        <span>{{LOCATION}}</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fas fa-phone-alt text-action"></i>
+                        <a href="tel:{{PHONE_RAW}}" class="hover:text-white transition font-heading font-bold text-lg text-white">{{PHONE}}</a>
+                    </li>
+                    <li>
+                        <a href="tel:{{PHONE_RAW}}" class="inline-block mt-4 bg-highlight text-ink px-6 py-3 font-heading font-bold uppercase tracking-wider hover:bg-white transition-colors border-2 border-white text-center shadow-[4px_4px_0px_0px_#ffffff] hover:translate-y-1 hover:shadow-none">Call Now</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-[1400px] mx-auto px-6 md:px-10 border-t border-white/10 mt-16 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p class="text-white/40 text-sm font-mono">&copy; {{YEAR}} {{BUSINESS_NAME}}. All rights reserved.</p>
+            <div class="flex gap-6 opacity-40">
+                <i class="fas fa-shield-alt text-2xl"></i>
+                <i class="fas {{TRADE_ICON}} text-2xl"></i>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Layout Modal -->
+    <div id="modal-overlay" class="fixed inset-0 z-[60] hidden bg-ink/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="modal-container bg-white border-4 border-ink w-full max-w-lg shadow-[8px_8px_0px_0px_#D90429] relative overflow-hidden">
+            <button data-close="modal" class="absolute top-4 right-4 text-ink hover:text-action transition-colors border-2 border-ink p-1 hover:bg-highlight z-10 w-8 h-8 flex items-center justify-center" aria-label="Close">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div class="p-8">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-highlight border-2 border-ink text-ink text-xs font-bold uppercase tracking-wider mb-4 shadow-solid">
+                    <i class="fas fa-star"></i> Free Estimate
+                </div>
+                <h3 class="text-4xl font-heading font-bold text-ink mb-2 uppercase">{{FORM_HEADING}}</h3>
+                <p class="text-ink/70 text-sm mb-6 font-medium">{{FORM_SUBHEADING}}</p>
+                <form data-demo-form class="space-y-4" action="#demo-submit" method="POST">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="relative">
+                            <label class="absolute -top-2 left-2 bg-white px-1 text-[10px] font-bold text-ink uppercase border border-ink">First Name</label>
+                            <input type="text" name="firstName" required class="w-full bg-white border-2 border-ink p-3 pt-3 font-mono text-sm focus:bg-highlight/10 focus:border-action focus:outline-none text-ink">
+                        </div>
+                        <div class="relative">
+                            <label class="absolute -top-2 left-2 bg-white px-1 text-[10px] font-bold text-ink uppercase border border-ink">Last Name</label>
+                            <input type="text" name="lastName" required class="w-full bg-white border-2 border-ink p-3 pt-3 font-mono text-sm focus:bg-highlight/10 focus:border-action focus:outline-none text-ink">
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <label class="absolute -top-2 left-2 bg-white px-1 text-[10px] font-bold text-ink uppercase border border-ink">Phone</label>
+                        <input type="tel" name="phone" required class="w-full bg-white border-2 border-ink p-3 pt-3 font-mono text-sm focus:bg-highlight/10 focus:border-action focus:outline-none text-ink">
+                    </div>
+                    <textarea name="message" placeholder="DESCRIBE YOUR PROJECT..." rows="3" class="w-full bg-white border-2 border-ink p-3 font-mono text-sm focus:bg-highlight/10 focus:border-action focus:outline-none placeholder-ink/40 text-ink"></textarea>
+                    <button type="submit" class="btn-primary w-full text-lg py-4 bg-action text-white font-heading font-bold uppercase hover:bg-ink transition-all">
+                        {{FORM_SUBMIT_TEXT}} <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                    <p class="text-center text-xs text-ink/40 font-mono">Fast local response from {{BUSINESS_NAME}}.</p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button id="fab-cta" class="fab-conversion fixed bottom-24 right-6 z-50 hidden md:flex" aria-label="Get Free Quote">
+        <i class="fas {{TRADE_ICON}} text-2xl"></i>
+    </button>
+
+    <!-- Mobile Sticky CTA -->
+    <div id="mobile-sticky-cta" class="mobile-sticky-cta fixed bottom-0 left-0 w-full z-50 p-4 bg-white border-t-2 border-ink md:hidden">
+        <button data-trigger="modal" class="w-full py-4 text-lg font-heading font-bold uppercase bg-action text-white border-2 border-ink shadow-solid active:translate-y-1 active:shadow-none transition-all">
+            <i class="fas {{TRADE_ICON}} mr-2 text-highlight"></i> {{CTA_TEXT}}
+        </button>
+    </div>
+
+    <script src="/static/template-2/js/script.js"></script>
+    {{MOCKUP_BODY_INJECT}}
+</body>
+
+</html>

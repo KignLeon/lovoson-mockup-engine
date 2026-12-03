@@ -1,0 +1,476 @@
+/* 
+ * Base Template - Design System
+ * Clean, neutral design tokens for white-label customization
+ */
+
+/* --- Variables & Tokens --- */
+:root {
+  /* Brand Palette - Cbass Electric */
+  --color-electric: #D90429;
+  /* Brand Red */
+  --color-electric-dim: rgba(217, 4, 41, 0.1);
+
+  --color-deep-slate: #111111;
+  /* Ink Black */
+  --color-surface: #0f172a;
+  /* Darker Navy */
+  --color-chrome: #f3f4f6;
+  /* Light Gray */
+
+  --color-accent: #FFD60A;
+  /* Warning Yellow */
+  --color-accent-dim: rgba(255, 214, 10, 0.1);
+
+  --font-primary: 'Inter', sans-serif;
+}
+
+/* --- Global Reset & Base --- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-primary);
+  background-color: #f8fafc;
+  color: var(--color-deep-slate);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Typography Overrides --- */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* --- Animations --- */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* --- Utility Animations --- */
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Staggered delays */
+.delay-100 {
+  animation-delay: 0.1s;
+}
+
+.delay-200 {
+  animation-delay: 0.2s;
+}
+
+.delay-300 {
+  animation-delay: 0.3s;
+}
+
+.delay-400 {
+  animation-delay: 0.4s;
+}
+
+/* --- Component: Buttons --- */
+.btn-primary {
+  background-color: var(--color-electric);
+  color: #ffffff;
+  font-weight: 700;
+  padding: 1rem 2rem;
+  border-radius: 0.375rem; /* Subtle roundness */
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid var(--color-electric);
+}
+
+.btn-primary:hover {
+  background-color: #b90322; /* Darker Red */
+  border-color: #b90322;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  border: 2px solid var(--color-electric);
+  color: var(--color-electric);
+  font-weight: 700;
+  padding: 1rem 2rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-electric);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* Light mode secondary button (Alternative) */
+.btn-secondary-light {
+  background-color: transparent;
+  border: 2px solid var(--color-deep-slate);
+  color: var(--color-deep-slate);
+  font-weight: 700;
+  padding: 1rem 2rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary-light:hover {
+  background-color: var(--color-deep-slate);
+  color: white;
+  transform: translateY(-2px);
+}
+
+/* --- Component: Cards --- */
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-electric);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+/* Service cards */
+.service-card {
+  transition: all 0.3s ease;
+  position: relative;
+  background: white;
+}
+
+.service-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--color-electric);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.service-card:hover::after {
+  transform: scaleX(1);
+}
+
+.service-card:hover {
+  transform: translateY(-4px);
+}
+
+/* Scroll Logo Strip */
+.logo-scroll-container {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.logo-scroll-content {
+  display: inline-block;
+  animation: scrollLeft 30s linear infinite;
+}
+
+@keyframes scrollLeft {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* --- Component: Forms --- */
+.form-input {
+  width: 100%;
+  background-color: #f9fafb;
+  border: 2px solid #e5e7eb;
+  color: #111827;
+  padding: 0.875rem 1rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.form-input::placeholder {
+  color: #9ca3af;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-electric);
+  box-shadow: 0 0 0 4px rgba(217, 4, 41, 0.1);
+  background-color: white;
+}
+
+/* Dark mode inputs - Keeping for compatibility but minimizing neon */
+.form-input.dark-mode {
+  background-color: rgba(17, 24, 39, 0.9);
+  border-color: #374151;
+  color: white;
+}
+
+.form-input.dark-mode::placeholder {
+  color: #6b7280;
+}
+
+.form-input.dark-mode:focus {
+  border-color: var(--color-electric);
+  background-color: #111827;
+}
+
+/* --- Utilities --- */
+.text-electric {
+  color: var(--color-electric);
+}
+
+.text-gradient {
+  color: var(--color-electric); /* Simplified to solid brand color */
+}
+
+/* --- Accent Elements --- */
+.accent-line {
+  width: 60px;
+  height: 4px;
+  background-color: var(--color-electric);
+  border-radius: 2px;
+}
+
+.accent-dot {
+  width: 8px;
+  height: 8px;
+  background-color: var(--color-electric);
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* --- Modal Transitions --- */
+#modal-overlay {
+  transition: opacity 0.3s ease;
+}
+
+#modal-overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-container {
+  transform: scale(0.95) translateY(10px);
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+#modal-overlay:not(.hidden) .modal-container {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* --- Mobile Menu --- */
+.mobile-menu-wrapper {
+  position: fixed;
+  top: 80px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(17, 24, 39, 0.98);
+  backdrop-filter: blur(10px);
+  z-index: 40;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mobile-menu-wrapper.open {
+  transform: translateX(0);
+}
+
+/* --- Floating Action Button (FAB) / Homepage Icon --- */
+.fab-conversion { /** UPDATED: Explicit class to match HTML **/
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 50;
+  width: auto; /* Allow auto width if we add text later, but typically icon only */
+  min-width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border-radius: 0.5rem; /* Rounded corners (subtle) - not pill/circle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  background-color: var(--color-electric);
+  color: white;
+  border: 2px solid white; /* Optional: adds a bit of "Conduit" feel or distinctness */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.fab-conversion i {
+    font-size: 1.5rem;
+}
+
+.fab-conversion:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+  background-color: #b90322; /* Darker red */
+}
+
+/* --- Scroll Reveal --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Link Hover Effects --- */
+.link-hover {
+  position: relative;
+}
+
+.link-hover::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background-color: var(--color-electric);
+  transition: width 0.3s ease;
+}
+
+.link-hover:hover::after {
+  width: 100%;
+}
+
+/* ===========================================
+   UI ENHANCEMENT PASS
+   =========================================== */
+
+/* --- Trust Badge Animations --- */
+.trust-badge {
+  transition: all 0.3s ease;
+}
+
+.trust-badge:hover {
+  transform: scale(1.05);
+}
+
+/* --- Enhanced Stats Bar --- */
+.stats-section {
+  position: relative;
+}
+
+.stat-item {
+  position: relative;
+  padding: 0 1rem;
+}
+
+.stat-number-enhanced {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.stat-number-enhanced:hover {
+  color: var(--color-electric);
+  transform: scale(1.05);
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.6;
+  transition: opacity 0.3s ease;
+}
+
+.stat-item:hover .stat-label {
+  opacity: 1;
+}
+
+/* --- Scroll Reveal Enhanced --- */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Card Depth Enhancement --- */
+.card-depth {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.card-depth:hover {
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px);
+}
