@@ -2,12 +2,20 @@ services:
   - type: web
     name: lovoson-mockup-engine
     runtime: docker
-    plan: free
+    plan: starter
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
+    disk:
+      name: mockup-data
+      mountPath: /app/data
+      sizeGB: 1
     envVars:
       - key: NODE_ENV
         value: production
+      - key: DATA_DIR
+        value: /app/data/mockups
+      - key: PUBLIC_BASE_URL
+        sync: false
       - key: GOOGLE_PLACES_API_KEY
         sync: false
       - key: ADMIN_PASSWORD
@@ -15,4 +23,16 @@ services:
       - key: WEBHOOK_SECRET
         sync: false
       - key: GHL_SUBACCOUNT_TOKEN
+        sync: false
+      - key: GHL_LOCATION_ID
+        value: TuUMZBWiXH0aQHhYXEEu
+      - key: GHL_PIPELINE_ID
+        value: ZZYFWPGXCE1kEfX2q08U
+      - key: GHL_STAGE_MOCKUP_SENT
+        value: 910c3714-e7eb-4e47-aa16-c929cc43a9f4
+      - key: GHL_STAGE_VIEWED
+        value: 16ebabeb-2f7d-4136-acef-4c1be66cf17c
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false

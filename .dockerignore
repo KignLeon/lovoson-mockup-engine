@@ -1,0 +1,6 @@
+.env
+.git
+.DS_Store
+node_modules
+template-src/node_modules
+data/mockups/*.json

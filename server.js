@@ -8,7 +8,6 @@ const store = require('./lib/store');
 const { enrichBusiness, lookupProfilePreview, fetchLiveGooglePhotoUri } = require('./lib/enricher');
 const { renderMockup, renderExpiredPage, renderVslWrapperPage } = require('./lib/hydrator');
 const ghl = require('./lib/ghl');
-const publisher = require('./lib/publisher');
 const { renderAdminPage } = require('./lib/admin-ui');
 
 const MIME_TYPES = {
@@ -21,7 +20,8 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
-  '.json': 'application/json; charset=utf-8'
+  '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 function sendJson(res, status, data) {
@@ -69,10 +69,10 @@ function readBodyJson(req) {
 }
 
 function getBaseUrl(req) {
-  if (process.env.PUBLIC_BASE_URL) return config.PUBLIC_BASE_URL;
-  const proto = req.headers['x-forwarded-proto'] || 'http';
-  const host = req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${config.PORT}`;
-  return `${proto}://${host}`;
+  if (config.HAS_EXPLICIT_PUBLIC_URL) return config.PUBLIC_BASE_URL;
+  const protoHeader = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${config.PORT}`).split(',')[0].trim();
+  return `${protoHeader}://${hostHeader}`.replace(/\/+$/, '');
 }
 
 function checkWebhookAuth(req) {
@@ -106,7 +106,7 @@ function requireAdmin(req, res) {
 }
 
 function serveStaticAsset(req, res, pathname) {
-  const match = pathname.match(/^\/static\/(template-[123])\/(.+)$/);
+  const match = pathname.match(/^\/static\/(pro-contractor)\/(.+)$/);
   if (!match) {
     res.writeHead(404);
     res.end('Not Found');
@@ -208,26 +208,30 @@ async function handleGenerate(req, res) {
     return sendJson(res, 400, { ok: false, error: err.message });
   }
 
-  // Normalize standard GHL Webhook payload keys + direct Google Share URL / JSON keys
+  // Merge GHL customData wrapper cleanly if GHL sends standard workflow webhook payload
+  const cd = (body.customData && typeof body.customData === 'object') ? body.customData : {};
+  const pick = (...vals) => vals.find(v => v !== undefined && v !== null && String(v).trim() !== '') || '';
+
   const input = {
-    contactId: body.contactId || body.contact_id || body.id || '',
-    googleUrl: body.googleUrl || body.shareUrl || body.mapsUrl || body.googleProfileUrl || body.google_profile_url || body.customData?.googleUrl || '',
-    companyName: body.companyName || body.company_name || body.businessName || body.business_name || body.name || '',
-    phone: body.phone || body.phone_number || '',
-    email: body.email || '',
-    city: body.city || '',
-    state: body.state || '',
-    address: body.address || body.address1 || '',
-    trade: body.trade || body.industry || body.niche || body.customData?.trade || '',
-    template: body.template || body.customData?.template || 'auto',
-    placeId: body.placeId || body.google_place_id || '',
-    hours: body.hours || '',
-    rating: body.rating,
-    reviewCount: body.reviewCount,
+    contactId: pick(cd.contactId, cd.contact_id, body.contactId, body.contact_id, body.id),
+    googleUrl: pick(cd.googleUrl, cd.google_profile_url, body.googleUrl, body.shareUrl, body.mapsUrl, body.googleProfileUrl, body.google_profile_url),
+    companyName: pick(cd.companyName, cd.company_name, body.companyName, body.company_name, body.businessName, body.business_name, body.name),
+    phone: pick(cd.phone, body.phone, body.phone_number),
+    email: pick(cd.email, body.email),
+    city: pick(cd.city, body.city),
+    state: pick(cd.state, body.state),
+    address: pick(cd.address, body.address, body.address1),
+    trade: pick(cd.trade, body.trade, body.industry, body.niche),
+    placeId: pick(cd.placeId, cd.google_place_id, body.placeId, body.google_place_id),
+    hours: pick(cd.hours, body.hours),
+    rating: body.rating ?? cd.rating,
+    reviewCount: body.reviewCount ?? cd.reviewCount,
     reviews: body.reviews,
     services: body.services,
     photoUrls: body.photoUrls,
-    useGooglePhotos: body.useGooglePhotos
+    useGooglePhotos: body.useGooglePhotos,
+    // Auto-select top match when triggered via automated GHL workflow (never stall automation with interactive picker)
+    autoSelectBest: Boolean(body.autoSelectBest || cd.autoSelectBest || webhookOk || pick(cd.contactId, cd.contact_id, body.contactId, body.contact_id))
   };
 
   if (!input.companyName && !input.googleUrl && !input.placeId) {
@@ -242,7 +246,7 @@ async function handleGenerate(req, res) {
 
     const record = {
       slug,
-      templateId: business.templateId,
+      templateId: config.TEMPLATE_ID,
       createdAt: now.toISOString(),
       expiresAt: expiresAt.toISOString(),
       business,
@@ -273,19 +277,8 @@ async function handleGenerate(req, res) {
 
     store.saveMockup(record);
 
-    let publishResult = null;
-    if (body.autoPublish === true) {
-      try {
-        publishResult = await publisher.publishSite(slug, { push: true });
-      } catch (pubErr) {
-        publishResult = { ok: false, error: pubErr.message };
-      }
-    }
-
     const baseUrl = getBaseUrl(req);
-    const previewUrl = (publishResult && publishResult.ok && publishResult.publishedUrl)
-      ? publishResult.publishedUrl
-      : `${baseUrl}/m/${slug}`;
+    const previewUrl = `${baseUrl}/m/${slug}`;
     const vslUrl = `${baseUrl}/vsl/${slug}`;
 
     const ghlSync = await ghl.syncMockupReady({
@@ -295,11 +288,11 @@ async function handleGenerate(req, res) {
     });
 
     await ghl.notifyDiscord({
-      title: `Mockup Ready: ${business.businessName}`,
-      description: `Built Template ${record.templateId} (${business.tradeDisplay}) for **${business.location}**`,
+      title: `Mockup Live: ${business.businessName}`,
+      description: `Built Pro Contractor preview (${business.tradeDisplay}) for **${business.location}**`,
       color: 0x22c55e,
       fields: [
-        { name: 'Preview URL', value: previewUrl, inline: false },
+        { name: 'Live Preview URL', value: previewUrl, inline: false },
         { name: 'VSL Wrapper', value: vslUrl, inline: false },
         {
           name: 'Google Profile',
@@ -314,9 +307,6 @@ async function handleGenerate(req, res) {
       slug,
       templateId: record.templateId,
       previewUrl,
-      localUrl: `${baseUrl}/m/${slug}`,
-      publishedUrl: publishResult?.publishedUrl || null,
-      publishResult,
       vslUrl,
       expiresAt: record.expiresAt,
       validation,
@@ -404,7 +394,7 @@ async function handleTrackVsl(req, res) {
   if (result.firstVslClick || Number(body.percent) >= 75) {
     await ghl.notifyDiscord({
       title: `VSL Engagement (${result.record.stats.maxVslPercent}%): ${result.record.business.businessName}`,
-      description: `Prospect clicked into the 2 minute walkthrough!`,
+      description: `Prospect clicked into the 2 minute walkthrough or Stripe checkout!`,
       color: 0x3b82f6,
       fields: [
         { name: 'Phone', value: result.record.business.phone, inline: true },
@@ -422,33 +412,6 @@ async function handleTrackVsl(req, res) {
   });
 }
 
-async function handleSwitchTemplate(req, res, slug) {
-  let body;
-  try {
-    body = await readBodyJson(req);
-  } catch {
-    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
-  }
-
-  const rec = store.getMockup(slug);
-  if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
-
-  const tpl = String(body.template || '');
-  if (!['1', '2', '3'].includes(tpl)) {
-    return sendJson(res, 400, { ok: false, error: 'template must be 1, 2, or 3' });
-  }
-
-  rec.templateId = tpl;
-  if (rec.publishedUrl) rec.publishState = 'needs_republish';
-  const { validation } = renderMockup(rec);
-  if (!validation.ok) {
-    return sendJson(res, 422, { ok: false, error: 'Validation failed', issues: validation.issues });
-  }
-
-  store.saveMockup(rec);
-  return sendJson(res, 200, { ok: true, slug, templateId: tpl, validation });
-}
-
 async function handleTogglePhotos(req, res, slug) {
   let body;
   try {
@@ -461,7 +424,6 @@ async function handleTogglePhotos(req, res, slug) {
   if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
 
   rec.business.useGooglePhotos = Boolean(body.useGooglePhotos);
-  if (rec.publishedUrl) rec.publishState = 'needs_republish';
   store.saveMockup(rec);
   return sendJson(res, 200, {
     ok: true,
@@ -470,21 +432,13 @@ async function handleTogglePhotos(req, res, slug) {
   });
 }
 
-async function handlePublish(req, res, slug) {
-  try {
-    const result = await publisher.publishSite(slug, { push: true });
-    return sendJson(res, 200, result);
-  } catch (err) {
-    return sendJson(res, err.statusCode || 500, { ok: false, error: err.message });
-  }
-}
-
 function getIntegrationsStatus() {
   return {
     ghl: Boolean(config.GHL_SUBACCOUNT_TOKEN),
     googlePlaces: Boolean(config.GOOGLE_PLACES_API_KEY),
     aiCopy: config.GEMINI_API_KEY ? `gemini (${config.GEMINI_MODEL})` : config.OPENAI_API_KEY ? `openai (${config.OPENAI_MODEL})` : 'deterministic',
-    discord: Boolean(config.DISCORD_WEBHOOK_URL)
+    discord: Boolean(config.DISCORD_WEBHOOK_URL),
+    webhookSecured: Boolean(config.WEBHOOK_SECRET)
   };
 }
 
@@ -517,7 +471,7 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, {
       ok: true,
       service: 'lovoson-mockup-engine',
-      templates: ['1', '2', '3'],
+      template: config.TEMPLATE_ID,
       ttlDays: config.MOCKUP_TTL_DAYS,
       integrations: getIntegrationsStatus()
     });
@@ -584,29 +538,16 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { ok: true, mockups: store.listMockups() });
   }
 
-  const switchMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/template$/i);
-  if (req.method === 'POST' && switchMatch) {
-    if (!requireAdmin(req, res)) return;
-    return handleSwitchTemplate(req, res, switchMatch[1]);
-  }
-
   const photoToggleMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/photos$/i);
   if (req.method === 'POST' && photoToggleMatch) {
     if (!requireAdmin(req, res)) return;
     return handleTogglePhotos(req, res, photoToggleMatch[1]);
   }
 
-  const publishMatch = pathname.match(/^\/api\/publish\/([a-z0-9-]+)$/i);
-  if (req.method === 'POST' && publishMatch) {
-    if (!requireAdmin(req, res)) return;
-    return handlePublish(req, res, publishMatch[1]);
-  }
-
   const deleteMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)$/i);
   if (req.method === 'DELETE' && deleteMatch) {
     if (!requireAdmin(req, res)) return;
     const ok = store.deleteMockup(deleteMatch[1]);
-    await publisher.unpublishSite(deleteMatch[1], { push: false });
     return sendJson(res, ok ? 200 : 404, { ok });
   }
 
@@ -624,8 +565,9 @@ const server = http.createServer((req, res) => {
 
 if (require.main === module) {
   server.listen(config.PORT, config.HOST, () => {
-    console.log(`[lovoson-mockup-engine] running at http://127.0.0.1:${config.PORT}`);
-    console.log(`[lovoson-mockup-engine] admin dashboard: http://127.0.0.1:${config.PORT}/admin`);
+    console.log(`[lovoson-mockup-engine] template=${config.TEMPLATE_ID} dataDir=${config.DATA_DIR}`);
+    console.log(`[lovoson-mockup-engine] running at ${config.PUBLIC_BASE_URL}`);
+    console.log(`[lovoson-mockup-engine] admin dashboard: ${config.PUBLIC_BASE_URL}/admin`);
   });
 }
 

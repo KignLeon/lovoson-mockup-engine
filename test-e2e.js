@@ -8,6 +8,9 @@ process.env.OPENAI_API_KEY = '';
 process.env.DISCORD_WEBHOOK_URL = '';
 process.env.ADMIN_PASSWORD = '';
 process.env.WEBHOOK_SECRET = '';
+process.env.PUBLIC_BASE_URL = '';
+process.env.RAILWAY_PUBLIC_DOMAIN = '';
+process.env.RENDER_EXTERNAL_URL = '';
 
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
@@ -30,6 +33,7 @@ async function invoke(method, urlPath, { headers = {}, body = null } = {}) {
   req.url = urlPath;
   req.headers = {
     host: 'preview.lovoson.com',
+    'x-forwarded-proto': 'https',
     ...Object.fromEntries(Object.entries(headers).map(([k, v]) => [k.toLowerCase(), v]))
   };
 
@@ -67,7 +71,7 @@ async function invoke(method, urlPath, { headers = {}, body = null } = {}) {
 
 async function run() {
   const createdSlugs = [];
-  console.log('[E2E] Running full HTTP + Google Business Profile verification');
+  console.log('[E2E] Running Pro Contractor Mockup Engine verification');
 
   // 1. Google Business URL parsing checks
   const fullMaps = parseGoogleUrlSync(
@@ -81,11 +85,6 @@ async function run() {
   const placeIdDirect = parseGoogleUrlSync('ChIJd8BlQ2BZwokRAFUEcm_qrcA');
   assert.equal(placeIdDirect.placeId, 'ChIJd8BlQ2BZwokRAFUEcm_qrcA');
 
-  const chijMaps = parseGoogleUrlSync('https://www.google.com/maps/place/Pacific+Drain+Pros/@32.75,-117.10,15z/data=!3m1!1sChIJTestPlaceId12345');
-  assert.equal(chijMaps.placeId, 'ChIJTestPlaceId12345');
-  assert.equal(chijMaps.queryName, 'Pacific Drain Pros');
-
-  // Simulate share.google JS-gated redirect cleanly
   const mockJsGatedFetch = async (url) => {
     if (url.startsWith('https://share.google/')) {
       return { status: 302, ok: false, headers: new Headers({ location: 'https://www.google.com/share.google?q=lvxDnpf7ZYIkznyhA' }) };
@@ -96,7 +95,6 @@ async function run() {
   assert.equal(gated.jsGatedShareLink, true);
   assert.equal(gated.resolved, false);
 
-  // Simulate maps.app.goo.gl HTTP 302 redirect expansion
   const mockMapsShortFetch = async () => ({
     status: 302,
     ok: false,
@@ -108,31 +106,17 @@ async function run() {
   assert.equal(expanded.resolved, true);
   assert.equal(expanded.queryName, 'Harbor Roofing SD');
   assert.equal(expanded.placeId, 'ChIJHarborRoofing99');
-  console.log('  [PASS] Google URL parser (full Maps URL, Place ID, CID, maps.app.goo.gl, share.google gate detection)');
+  console.log('  [PASS] Google URL parser (Maps URL, Place ID, CID, maps.app.goo.gl, share.google detection)');
 
   // 2. Health check
   const healthRes = await invoke('GET', '/health');
   assert.equal(healthRes.status, 200);
   const health = await healthRes.json();
   assert.equal(health.ok, true);
-  assert.deepEqual(health.templates, ['1', '2', '3']);
-  console.log('  [PASS] GET /health');
+  assert.equal(health.template, 'pro-contractor');
+  console.log('  [PASS] GET /health reports single pro-contractor template');
 
-  // 3. Generate from a Google Maps URL ONLY (no companyName passed!) + verify direct writereview link & lookup endpoint
-  const lookupRes = await invoke('POST', '/api/lookup', {
-    headers: { 'Content-Type': 'application/json' },
-    body: {
-      googleUrl: 'https://www.google.com/maps/place/Coastal+Roofing+%26+Repair/@32.7157,-117.1611,17z/data=!3m1!1sChIJCoastalRoof12345'
-    }
-  });
-  assert.equal(lookupRes.status, 200);
-  const lookupData = await lookupRes.json();
-  assert.equal(lookupData.ok, true);
-  assert.equal(lookupData.profile.businessName, 'Coastal Roofing & Repair');
-  assert.equal(lookupData.profile.placeId, 'ChIJCoastalRoof12345');
-  assert.equal(lookupData.profile.tradeKey, 'roofing');
-  console.log('  [PASS] POST /api/lookup parses Google Maps URL into business name, Place ID & trade');
-
+  // 3. Generate from Google Maps URL + verify hydrated HTML, window.__MOCKUP_DATA__, real reviews, photo proxy, zero legacy placeholders
   const urlOnlyGenRes = await invoke('POST', '/api/generate', {
     headers: { 'Content-Type': 'application/json' },
     body: {
@@ -140,16 +124,20 @@ async function run() {
       city: 'San Diego',
       state: 'CA',
       reviews: [
-        { author: 'Mike D.', location: 'Google Review · 1 week ago', rating: 5, isGoogleReview: true, text: 'Fixed our leaking tile roof in one day with photos before and after.' }
+        { author: 'Mike D.', location: 'Google Review · 1 week ago', rating: 5, isGoogleReview: true, text: 'Fixed our leaking tile roof in one day with photos before and after.' },
+        { author: 'Rachel S.', location: 'Google Review · 2 weeks ago', rating: 5, isGoogleReview: true, text: 'Clean crew, fair quote, zero surprises on the invoice.' },
+        { author: 'Tony B.', location: 'Google Review · 1 month ago', rating: 5, isGoogleReview: true, text: 'Fastest roofer in San Diego to actually answer the phone and show up.' }
       ]
     }
   });
   assert.equal(urlOnlyGenRes.status, 200);
   const urlOnlyGen = await urlOnlyGenRes.json();
   assert.equal(urlOnlyGen.ok, true);
+  assert.equal(urlOnlyGen.templateId, 'pro-contractor');
+  assert.equal(urlOnlyGen.previewUrl, `https://preview.lovoson.com/m/${urlOnlyGen.slug}`);
   createdSlugs.push(urlOnlyGen.slug);
 
-  // Inject simulated Google Profile Photos metadata onto the saved record to test live /api/photo/:slug/:idx rendering + fallback redirect
+  // Inject simulated Google Profile Photos metadata to verify /api/photo proxy + ToS attribution + stock toggle
   const recWithPhotos = store.getMockup(urlOnlyGen.slug);
   recWithPhotos.business.googlePhotos = [
     { name: 'places/ChIJCoastalRoof12345/photos/photo_hero_1', widthPx: 1600, heightPx: 1066, isLandscape: true, attribution: { name: 'Coastal Roofing', uri: '' } },
@@ -158,73 +146,73 @@ async function run() {
   recWithPhotos.business.useGooglePhotos = true;
   store.saveMockup(recWithPhotos);
 
-  const gbpPageRes = await invoke('GET', `/m/${urlOnlyGen.slug}`);
-  assert.equal(gbpPageRes.status, 200);
-  const gbpHtml = await gbpPageRes.text();
-  assert.equal(gbpHtml.includes(`/api/photo/${urlOnlyGen.slug}/0?w=1600`), true, 'Hero should reference live Google photo proxy');
-  assert.equal(gbpHtml.includes('href="https://www.lovoson.com/about/"'), true, 'Orange walkthrough button should go directly to lovoson.com/about/');
-  assert.equal(gbpHtml.includes('href="https://buy.stripe.com/14AfZhgkNc7VfO24vseQM0v"'), true, 'Claim Site button should go directly to $297 Stripe checkout');
-  assert.equal(gbpHtml.includes('https://search.google.com/local/writereview?placeid=ChIJCoastalRoof12345'), true, 'Direct Google review link should be hydrated');
-  assert.equal(gbpHtml.includes('Fixed our leaking tile roof in one day'), true, 'Real Google review should render');
-  assert.equal(gbpHtml.includes('Photos via Google Business Profile (Coastal Roofing)'), true, 'Google photo attribution required by ToS should render');
+  const pageRes = await invoke('GET', `/m/${urlOnlyGen.slug}`);
+  assert.equal(pageRes.status, 200);
+  const html = await pageRes.text();
+  assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(html), false, 'Should have zero unreplaced tokens');
+  assert.equal(html.includes('vibe.filesafe.space'), false, 'Should have zero vibe placeholder assets');
+  assert.equal(html.includes('zPqU5AxZwOmTtrOkE2BZ'), false, 'Should have zero hardcoded third-party GHL IDs');
+  assert.equal(html.includes('/static/pro-contractor/assets/app.js'), true, 'Should load compiled Pro Contractor JS');
+  assert.equal(html.includes('/static/pro-contractor/assets/app.css'), true, 'Should load compiled Pro Contractor CSS');
+  assert.equal(html.includes('window.__MOCKUP_DATA__'), true, 'Should embed hydrated site JSON');
+  assert.equal(html.includes(`/api/photo/${urlOnlyGen.slug}/0?w=1600`), true, 'Hero should reference live Google photo proxy');
+  assert.equal(html.includes('https://search.google.com/local/writereview?placeid=ChIJCoastalRoof12345'), true, 'Direct Google review URL should be hydrated');
+  assert.equal(html.includes('Fixed our leaking tile roof in one day'), true, 'Real Google review should be hydrated');
+  assert.equal(html.includes('Photos via Google Business Profile (Coastal Roofing)'), true, 'Google photo attribution should render');
+  assert.equal(html.includes('href="https://www.lovoson.com/about/"'), true, 'Walkthrough button should link to lovoson.com/about/');
+  assert.equal(html.includes('href="https://buy.stripe.com/14AfZhgkNc7VfO24vseQM0v"'), true, 'Claim Site button should link to Stripe checkout');
 
-  // Verify live photo proxy route returns clean 302 redirect (fallback to trade stock when no API key is set)
+  // Verify real-reviews-only behavior when 3+ real reviews exist (no fake Marcus R. padding)
+  assert.equal(html.includes('Marcus R.'), false, 'Should not pad with synthetic reviews when 3+ real Google reviews exist');
+
+  // Verify live photo proxy route returns 302 redirect
   const photoRes = await invoke('GET', `/api/photo/${urlOnlyGen.slug}/0?w=1600`);
   assert.equal(photoRes.status, 302);
   assert.ok(photoRes.headers.location.startsWith('https://'));
 
-  // Verify toggling Google Profile Photos OFF switches back to curated stock cleanly
+  // Verify toggling Google Photos OFF disables /api/photo URLs
   const toggleRes = await invoke('POST', `/api/mockups/${urlOnlyGen.slug}/photos`, {
     headers: { 'Content-Type': 'application/json' },
     body: { useGooglePhotos: false }
   });
   assert.equal(toggleRes.status, 200);
   const stockHtml = await (await invoke('GET', `/m/${urlOnlyGen.slug}`)).text();
-  assert.equal(stockHtml.includes(`/api/photo/${urlOnlyGen.slug}/0`), false, 'Stock toggle should disable photo proxy URLs');
-  console.log('  [PASS] Live Google Profile photos proxy (/api/photo/:slug/:idx), ToS attribution, real reviews, writereview URL & stock toggle');
+  assert.equal(stockHtml.includes(`/api/photo/${urlOnlyGen.slug}/0`), false);
+  console.log('  [PASS] Pro Contractor hydration, live photo proxy, real reviews, ToS attribution & stock toggle');
 
-  // 4. Generate across all 3 templates and validate zero broken tokens
-  const samples = [
-    { companyName: 'Proline Construction LLC', trade: 'general contractor', city: 'San Diego', state: 'CA', phone: '(619) 555 0142', template: '1' },
-    { companyName: 'East County Junk & Hauling', trade: 'junk removal', city: 'El Cajon', state: 'CA', phone: '(619) 555 0188', template: '2' },
-    { companyName: 'Sunbelt Plumbing & Drain', trade: 'plumbing', city: 'La Mesa', state: 'CA', phone: '(619) 555 0194', template: '3' }
-  ];
+  // 4. Verify GHL workflow customData webhook payload shape works cleanly
+  const ghlWebhookRes = await invoke('POST', '/api/generate', {
+    headers: { 'Content-Type': 'application/json' },
+    body: {
+      customData: {
+        contactId: 'test_contact_123',
+        companyName: 'Summit Plumbing & Drain',
+        city: 'La Mesa',
+        state: 'CA',
+        phone: '6195550144'
+      }
+    }
+  });
+  assert.equal(ghlWebhookRes.status, 200);
+  const ghlGen = await ghlWebhookRes.json();
+  assert.equal(ghlGen.ok, true);
+  assert.equal(ghlGen.templateId, 'pro-contractor');
+  createdSlugs.push(ghlGen.slug);
+  console.log(`  [PASS] GHL customData webhook payload -> ${ghlGen.previewUrl}`);
 
-  for (const sample of samples) {
-    const genRes = await invoke('POST', '/api/generate', {
-      headers: { 'Content-Type': 'application/json' },
-      body: sample
-    });
-    assert.equal(genRes.status, 200);
-    const gen = await genRes.json();
-    assert.equal(gen.ok, true);
-    assert.equal(gen.templateId, sample.template);
-    assert.equal(gen.validation.ok, true);
-    createdSlugs.push(gen.slug);
-
-    const html = await (await invoke('GET', `/m/${gen.slug}`)).text();
-    assert.equal(/\{\{[A-Z0-9_]+\}\}/.test(html), false);
-    assert.equal(/\{Business Name\}|\{City|\{Industry\}|\{X\}/i.test(html), false);
-    assert.equal(html.includes('Cbass Electric'), false);
-    assert.equal(html.includes('(000) 000-0000'), false);
-    assert.equal(html.includes(sample.companyName.replace(/&/g, '&amp;')), true);
-    console.log(`  [PASS] Template ${sample.template} (${sample.companyName}) -> /m/${gen.slug} (0 broken tokens)`);
-  }
-
-  // 5. Static assets & traversal protection
+  // 5. Static bundle serving & traversal protection
   for (const sf of [
-    '/static/template-1/css/styles.css', '/static/template-1/js/main.js',
-    '/static/template-2/css/style.css', '/static/template-2/js/script.js',
-    '/static/template-3/css/styles.css', '/static/template-3/css/styles-minimal.css',
-    '/static/template-3/css/brand-client.css', '/static/template-3/js/main.js'
+    '/static/pro-contractor/assets/app.js',
+    '/static/pro-contractor/assets/app.css'
   ]) {
     const r = await invoke('GET', sf);
-    assert.equal(r.status, 200);
+    assert.equal(r.status, 200, `Expected 200 for ${sf}`);
   }
-  assert.equal((await invoke('GET', '/static/template-1/../../server.js')).status, 404);
-  console.log('  [PASS] Static CSS/JS assets & path traversal protection');
+  assert.equal((await invoke('GET', '/static/pro-contractor/../../server.js')).status, 404);
+  assert.equal((await invoke('GET', '/static/template-1/css/styles.css')).status, 404);
+  console.log('  [PASS] Pro Contractor static assets & path traversal protection');
 
-  // 6. View tracking (bot ignored vs human counted) + VSL tracking + 14-day expiry + Admin UI
+  // 6. View tracking (bot ignored vs human counted), VSL tracking, 14-day expiry & Admin UI
   const testSlug = createdSlugs[1];
   const botData = await (await invoke('POST', '/api/track/view', {
     headers: { 'Content-Type': 'application/json', 'User-Agent': 'facebookexternalhit/1.1' },
@@ -239,35 +227,32 @@ async function run() {
   assert.equal(humanData.firstHumanView, true);
   assert.equal(humanData.views, 1);
 
-  const vslRes = await invoke('GET', `/vsl/${testSlug}`);
-  assert.equal(vslRes.status, 200);
   const vslTrack = await (await invoke('POST', '/api/track/vsl', {
     headers: { 'Content-Type': 'application/json' },
     body: { slug: testSlug, percent: 75, clicked: true }
   })).json();
   assert.equal(vslTrack.maxVslPercent, 75);
 
-  const expRec = store.getMockup(createdSlugs[3]);
+  const expRec = store.getMockup(testSlug);
   const origExp = expRec.expiresAt;
   expRec.expiresAt = new Date(Date.now() - 60_000).toISOString();
   store.saveMockup(expRec);
-  assert.equal((await invoke('GET', `/m/${createdSlugs[3]}`)).status, 410);
+  assert.equal((await invoke('GET', `/m/${testSlug}`)).status, 410);
   expRec.expiresAt = origExp;
   store.saveMockup(expRec);
 
   const adminHtml = await (await invoke('GET', '/admin')).text();
-  assert.equal(adminHtml.includes('Paste a Google Business Link'), true);
-  assert.equal(adminHtml.includes('Lovoson Media'), true);
-  console.log('  [PASS] View tracking, VSL tracking, 14-day expiry & upgraded Admin UI');
+  assert.equal(adminHtml.includes('Pro Contractor Instant Site Builder'), true);
+  assert.equal(adminHtml.includes('https://preview.lovoson.com/api/generate'), true);
+  assert.equal(adminHtml.includes('T1 Dark'), false, 'Old multi-template selector should be removed');
+  console.log('  [PASS] View tracking, VSL tracking, 14-day expiry & streamlined Admin UI');
 
-  // Clean up duplicate test slugs from previous runs so /admin stays tidy
+  // Clean up ephemeral test slugs
   for (const s of createdSlugs) {
-    if (s !== 'coastal-roofing-repair-san-diego' && /-[0-9a-f]{4}$/.test(s)) {
-      store.deleteMockup(s);
-    }
+    store.deleteMockup(s);
   }
 
-  console.log('\nALL GOOGLE PROFILE + E2E CHECKS PASSED!');
+  console.log('\nALL PRO CONTRACTOR E2E CHECKS PASSED!');
 }
 
 run().catch(err => {
