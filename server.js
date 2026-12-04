@@ -165,9 +165,10 @@ async function handlePhotoProxy(req, res, slug, idxStr, urlObj) {
     }
   }
 
+  // Never long-cache fallback redirects so a transient photo lookup blip doesn't stick stock imagery
   res.writeHead(302, {
     Location: fallbackUrl,
-    'Cache-Control': 'public, max-age=600'
+    'Cache-Control': 'no-store'
   });
   res.end();
 }

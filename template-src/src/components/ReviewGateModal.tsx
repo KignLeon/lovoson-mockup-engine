@@ -88,11 +88,10 @@ export function ReviewGateModal() {
                   >
                     <Star
                       size={44}
-                      className={`transition-colors duration-200 ${
-                        (hoverRating || rating) >= star
-                          ? "fill-[#f59e0b] text-[#f59e0b]"
-                          : "fill-slate-100 text-slate-200"
-                      }`}
+                      className={`transition-colors duration-200 ${(hoverRating || rating) >= star
+                        ? "fill-[#f59e0b] text-[#f59e0b]"
+                        : "fill-slate-100 text-slate-200"
+                        }`}
                     />
                   </button>
                 ))}

@@ -45,15 +45,19 @@
   .glass-card {
     @apply bg-white/90 backdrop-blur-md border border-black/5 shadow-sm;
   }
+
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-br from-primary to-[#3b82f6];
   }
+
   .btn-gradient {
-    @apply bg-gradient-to-br from-primary to-[#1d4ed8] text-white shadow-[0_4px_14px_0_rgba(37,99,235,0.4)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.28)] hover:from-[#1d4ed8] hover:to-[#1e40af] transition-all duration-300;
+    @apply bg-gradient-to-br from-primary to-[#1d4ed8] text-white shadow-[0_4px_14px_0_rgba(37, 99, 235, 0.4)] hover:shadow-[0_6px_20px_rgba(37, 99, 235, 0.28)] hover:from-[#1d4ed8] hover:to-[#1e40af] transition-all duration-300;
   }
+
   .section-tag {
     @apply inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-primary;
   }
+
   .pb-safe {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
