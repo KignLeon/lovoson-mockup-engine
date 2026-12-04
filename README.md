@@ -8,24 +8,17 @@ Works in **2 modes simultaneously**:
 
 ---
 
-## 1. Deploy Live 24/7 (Zero Terminal After Setup)
+## 1. Deploy Live 24/7 for $0/mo (Render Free — Zero Terminal After Setup)
 
-### Option A: Railway (Recommended — Always On, ~2 Minutes)
-1. Go to [railway.com](https://railway.com) → **New Project → Deploy from GitHub Repo** → select `KignLeon/lovoson-mockup-engine`.
-2. Railway auto-detects `Dockerfile` and builds a tiny Node 24 container.
-3. Click the service → **Volumes → Add Volume** → Mount Path: `/app/data` *(keeps all generated mockups saved permanently across deploys)*.
-4. Click **Variables** and add:
-   - `DATA_DIR` = `/app/data/mockups`
+1. Go to [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → connect `KignLeon/lovoson-mockup-engine` (reads `render.yaml` on `plan: free` — 750 free hours/month = 24/7).
+2. Add environment variables in Render:
    - `ADMIN_PASSWORD` = `<your chosen dashboard password>`
    - `WEBHOOK_SECRET` = `<random 32-char secret for GHL>`
    - `GOOGLE_PLACES_API_KEY` = `<your Google Places API (New) key>`
    - `GHL_SUBACCOUNT_TOKEN` = `<your Lovoson Media PIT token>`
-   - Optional: `DISCORD_WEBHOOK_URL`, `GEMINI_API_KEY`
-5. Click **Settings → Networking → Generate Domain** (or add custom domain `preview.lovoson.com` with a `CNAME` record in your DNS pointing `preview` to Railway's target, then set `PUBLIC_BASE_URL=https://preview.lovoson.com`).
-
-### Option B: Render (Blueprint Ready)
-1. Go to [dashboard.render.com](https://dashboard.render.com) → **New → Blueprint** → connect `KignLeon/lovoson-mockup-engine` (reads `render.yaml` with persistent `/app/data` disk).
-2. Enter the prompted environment variables (`GOOGLE_PLACES_API_KEY`, `GHL_SUBACCOUNT_TOKEN`, `ADMIN_PASSWORD`, `WEBHOOK_SECRET`, optional `PUBLIC_BASE_URL`, `DISCORD_WEBHOOK_URL`, `GEMINI_API_KEY`).
+   - `GITHUB_TOKEN` = `<GitHub Personal Access Token with Contents write on lovoson-mockup-engine>` *(keeps all generated mockups permanently saved in the `mockup-data` branch for $0 across Render restarts!)*
+   - Optional: `PUBLIC_BASE_URL=https://preview.lovoson.com`, `DISCORD_WEBHOOK_URL`, `GEMINI_API_KEY`
+3. Optional keep-warm ($0): Point free [cron-job.org](https://cron-job.org) or [UptimeRobot](https://uptimerobot.com) at `https://<your-render-url>/health` every 10 minutes so Render Free stays warm with zero cold starts.
 
 ---
 

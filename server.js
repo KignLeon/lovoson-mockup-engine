@@ -438,13 +438,19 @@ function getIntegrationsStatus() {
     googlePlaces: Boolean(config.GOOGLE_PLACES_API_KEY),
     aiCopy: config.GEMINI_API_KEY ? `gemini (${config.GEMINI_MODEL})` : config.OPENAI_API_KEY ? `openai (${config.OPENAI_MODEL})` : 'deterministic',
     discord: Boolean(config.DISCORD_WEBHOOK_URL),
-    webhookSecured: Boolean(config.WEBHOOK_SECRET)
+    webhookSecured: Boolean(config.WEBHOOK_SECRET),
+    remoteStorage: store.hasRemoteStorage() ? `${config.GITHUB_REPO}@${config.GITHUB_DATA_BRANCH}` : 'local-disk'
   };
 }
 
 async function handleRequest(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
+
+  // Ensure any mockups persisted to GitHub branch are loaded into local cache on cold start
+  if (pathname !== '/health' && !pathname.startsWith('/static/')) {
+    await store.hydrateFromRemote();
+  }
 
   if (pathname.startsWith('/api/')) {
     res.setHeader('Access-Control-Allow-Origin', '*');
@@ -564,8 +570,9 @@ const server = http.createServer((req, res) => {
 });
 
 if (require.main === module) {
+  store.hydrateFromRemote().catch(() => {});
   server.listen(config.PORT, config.HOST, () => {
-    console.log(`[lovoson-mockup-engine] template=${config.TEMPLATE_ID} dataDir=${config.DATA_DIR}`);
+    console.log(`[lovoson-mockup-engine] template=${config.TEMPLATE_ID} dataDir=${config.DATA_DIR} remoteStorage=${store.hasRemoteStorage()}`);
     console.log(`[lovoson-mockup-engine] running at ${config.PUBLIC_BASE_URL}`);
     console.log(`[lovoson-mockup-engine] admin dashboard: ${config.PUBLIC_BASE_URL}/admin`);
   });

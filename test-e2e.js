@@ -11,6 +11,7 @@ process.env.WEBHOOK_SECRET = '';
 process.env.PUBLIC_BASE_URL = '';
 process.env.RAILWAY_PUBLIC_DOMAIN = '';
 process.env.RENDER_EXTERNAL_URL = '';
+process.env.GITHUB_TOKEN = '';
 
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
