@@ -6,7 +6,7 @@ const path = require('node:path');
 const config = require('./lib/config');
 const store = require('./lib/store');
 const { enrichBusiness, lookupProfilePreview, fetchLiveGooglePhotoUri } = require('./lib/enricher');
-const { renderMockup, renderExpiredPage, renderVslWrapperPage } = require('./lib/hydrator');
+const { renderMockup, renderNotFoundPage, renderVslWrapperPage } = require('./lib/hydrator');
 const ghl = require('./lib/ghl');
 const { renderAdminPage } = require('./lib/admin-ui');
 
@@ -242,13 +242,12 @@ async function handleGenerate(req, res) {
     const business = await enrichBusiness(input);
     const slug = store.generateSlug(business.businessName, business.city);
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + config.MOCKUP_TTL_DAYS * 86400000);
 
     const record = {
       slug,
       templateId: config.TEMPLATE_ID,
       createdAt: now.toISOString(),
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: null,
       business,
       stats: {
         views: 0,
@@ -443,6 +442,47 @@ function getIntegrationsStatus() {
   };
 }
 
+/**
+ * Self-healing recovery for /m/:slug when running on ephemeral free containers (e.g. Render Free restarts).
+ * If a prospect opens a previously shared preview link after a server restart, automatically restores it
+ * live from Google Places using the slug so prospects never hit a broken or expired page.
+ */
+async function tryAutoRestoreMockup(slug) {
+  if (!config.GOOGLE_PLACES_API_KEY) return null;
+  const cleaned = String(slug || '').replace(/-[0-9a-f]{4}$/i, '').replace(/-/g, ' ').trim();
+  if (cleaned.split(/\s+/).length < 2) return null;
+  try {
+    const business = await enrichBusiness({
+      companyName: cleaned,
+      autoSelectBest: true
+    });
+    if (!business?.enrichmentSource?.placesMatched) return null;
+    const now = new Date();
+    const record = {
+      slug,
+      templateId: config.TEMPLATE_ID,
+      createdAt: now.toISOString(),
+      expiresAt: null,
+      business,
+      stats: {
+        views: 0,
+        vslClicks: 0,
+        maxVslPercent: 0,
+        firstViewedAt: null,
+        lastViewedAt: null,
+        vslClickedAt: null
+      }
+    };
+    const { validation } = renderMockup(record);
+    if (!validation.ok) return null;
+    store.saveMockup(record);
+    console.log(`[self-heal] Restored /m/${slug} live from Google Places (${business.businessName})`);
+    return record;
+  } catch {
+    return null;
+  }
+}
+
 async function handleRequest(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
@@ -501,12 +541,12 @@ async function handleRequest(req, res) {
 
   const mockupMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/?$/i);
   if (req.method === 'GET' && mockupMatch) {
-    const rec = store.getMockup(mockupMatch[1]);
+    let rec = store.getMockup(mockupMatch[1]);
     if (!rec) {
-      return sendHtml(res, 404, renderExpiredPage(null));
+      rec = await tryAutoRestoreMockup(mockupMatch[1]);
     }
-    if (store.isExpired(rec)) {
-      return sendHtml(res, 410, renderExpiredPage(rec));
+    if (!rec) {
+      return sendHtml(res, 404, renderNotFoundPage());
     }
     const { html, validation } = renderMockup(rec);
     if (!validation.ok) {

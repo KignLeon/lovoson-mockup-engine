@@ -234,19 +234,17 @@ async function run() {
   })).json();
   assert.equal(vslTrack.maxVslPercent, 75);
 
+  // Verify previews never expire automatically (even if an older record has a past expiresAt date)
   const expRec = store.getMockup(testSlug);
-  const origExp = expRec.expiresAt;
-  expRec.expiresAt = new Date(Date.now() - 60_000).toISOString();
+  expRec.expiresAt = new Date(Date.now() - 86_400_000 * 30).toISOString();
   store.saveMockup(expRec);
-  assert.equal((await invoke('GET', `/m/${testSlug}`)).status, 410);
-  expRec.expiresAt = origExp;
-  store.saveMockup(expRec);
+  assert.equal((await invoke('GET', `/m/${testSlug}`)).status, 200);
 
   const adminHtml = await (await invoke('GET', '/admin')).text();
   assert.equal(adminHtml.includes('Pro Contractor Instant Site Builder'), true);
   assert.equal(adminHtml.includes('https://preview.lovoson.com/api/generate'), true);
   assert.equal(adminHtml.includes('T1 Dark'), false, 'Old multi-template selector should be removed');
-  console.log('  [PASS] View tracking, VSL tracking, 14-day expiry & streamlined Admin UI');
+  console.log('  [PASS] View tracking, VSL tracking, no-expiry persistence & streamlined Admin UI');
 
   // Clean up ephemeral test slugs
   for (const s of createdSlugs) {
