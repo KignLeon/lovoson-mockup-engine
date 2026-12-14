@@ -107,7 +107,30 @@ async function run() {
   assert.equal(expanded.resolved, true);
   assert.equal(expanded.queryName, 'Harbor Roofing SD');
   assert.equal(expanded.placeId, 'ChIJHarborRoofing99');
-  console.log('  [PASS] Google URL parser (Maps URL, Place ID, CID, maps.app.goo.gl, share.google detection)');
+
+  // DurableDeepLinkUi interstitial fallback (maps.app.goo.gl returning data-desktop-link HTML)
+  const mockDeepLinkFetch = async (url) => {
+    if (url.includes('_imcp=1')) {
+      return {
+        status: 302,
+        ok: false,
+        headers: new Headers({
+          location: 'https://www.google.com/maps/place/Roofing+By+SolarTech/@32.8503806,-116.8696384,969m/data=!3m1!1s0x80d95f6e495ce121:0x15d544cda5284ac4'
+        })
+      };
+    }
+    return {
+      status: 200,
+      ok: true,
+      headers: new Headers(),
+      text: async () => '<div data-desktop-link="https://maps.app.goo.gl/1V43GRbL8vy6ch6p8?_imcp=1"></div>'
+    };
+  };
+  const deepLinked = await resolveGoogleUrl('https://maps.app.goo.gl/1V43GRbL8vy6ch6p8', { fetchImpl: mockDeepLinkFetch });
+  assert.equal(deepLinked.resolved, true);
+  assert.equal(deepLinked.queryName, 'Roofing By SolarTech');
+  assert.equal(deepLinked.lat, 32.8503806);
+  console.log('  [PASS] Google URL parser (Maps URL, Place ID, CID, maps.app.goo.gl, DurableDeepLinkUi, share.google detection)');
 
   // 2. Health check
   const healthRes = await invoke('GET', '/health');
