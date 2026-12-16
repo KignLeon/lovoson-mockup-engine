@@ -184,7 +184,7 @@ async function run() {
   assert.equal(html.includes('Fixed our leaking tile roof in one day'), true, 'Real Google review should be hydrated');
   assert.equal(html.includes('Photos via Google Business Profile (Coastal Roofing)'), true, 'Google photo attribution should render');
   assert.equal(html.includes('href="https://www.lovoson.com/about/"'), true, 'Walkthrough button should link to lovoson.com/about/');
-  assert.equal(html.includes('href="https://buy.stripe.com/14AfZhgkNc7VfO24vseQM0v"'), true, 'Claim Site button should link to Stripe checkout');
+  assert.equal(html.includes('href="https://buy.stripe.com/14AaEXgkN8VJ31ggeaeQM0x"'), true, 'Claim Site button should link to Stripe checkout');
 
   // Verify real-reviews-only behavior when 3+ real reviews exist (no fake Marcus R. padding)
   assert.equal(html.includes('Marcus R.'), false, 'Should not pad with synthetic reviews when 3+ real Google reviews exist');

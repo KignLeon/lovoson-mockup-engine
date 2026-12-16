@@ -153,7 +153,7 @@ const FALLBACK_DATA: MockupSiteData = {
   areas: ["San Diego", "La Mesa", "El Cajon", "Chula Vista"],
   conversion: {
     vslUrl: "https://www.lovoson.com/about/",
-    enrollUrl: "https://buy.stripe.com/14AfZhgkNc7VfO24vseQM0v",
+    enrollUrl: "https://buy.stripe.com/14AaEXgkN8VJ31ggeaeQM0x",
     bookingUrl: "https://api.leadconnectorhq.com/widget/booking/Px6mbV1JQxmcE1WApcLM",
   },
 };
