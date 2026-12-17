@@ -132,6 +132,22 @@ async function run() {
   assert.equal(deepLinked.lat, 32.8503806);
   console.log('  [PASS] Google URL parser (Maps URL, Place ID, CID, maps.app.goo.gl, DurableDeepLinkUi, share.google detection)');
 
+  // 1b. Niche classification & dynamic fallback checks (never mislabel Auto Detailing or unknown niches as Construction)
+  const { classifyTrade } = require('./lib/trade-media');
+  const autoDet = classifyTrade("Zach's Auto Detailing Car detailing service", 'Car detailing service');
+  assert.equal(autoDet.key, 'auto_detailing');
+  assert.equal(autoDet.display, 'Auto Detailing');
+  assert.ok(autoDet.services.some(s => /Ceramic Coating/i.test(s.title)));
+
+  const treeBiz = classifyTrade('La Costa Tree Service & Maintenance Inc.', 'Tree service');
+  assert.equal(treeBiz.key, 'tree_service');
+  assert.equal(treeBiz.display, 'Tree Service');
+
+  const dynBiz = classifyTrade('Pacific Custom Welding', 'Welder');
+  assert.equal(dynBiz.display, 'Welder');
+  assert.ok(!/construction|remodel/i.test(dynBiz.display));
+  console.log('  [PASS] Trade classifier (22+ niches + dynamic Google primaryType fallback)');
+
   // 2. Health check
   const healthRes = await invoke('GET', '/health');
   assert.equal(healthRes.status, 200);

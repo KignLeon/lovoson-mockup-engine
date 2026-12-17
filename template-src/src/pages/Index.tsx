@@ -84,7 +84,7 @@ const Index = () => {
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">
-              {data.businessName} delivers premium {data.tradeLower} services for {data.location} homes and businesses. {data.copy.heroSubheadline}
+              {data.copy.heroSubheadline}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mb-8">
