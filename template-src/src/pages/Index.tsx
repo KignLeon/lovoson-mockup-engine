@@ -16,7 +16,7 @@ import { SEO } from "@/components/SEO";
 import { getSiteData, handleImgFallback, slugifyService } from "@/lib/siteData";
 import { GoogleLogo, GoogleFiveStarBadge, GoogleReviewsGrid } from "@/components/GoogleReviewsGrid";
 import { ContractorBadge } from "@/components/ContractorBadge";
-import { TrustBadgeRow, TrustSeals } from "@/components/TrustBadges";
+import { TrustBadgeRow } from "@/components/TrustBadges";
 
 const Index = () => {
   const data = getSiteData();
@@ -570,16 +570,6 @@ const Index = () => {
               </Button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* TRUST BAND */}
-      <section className="py-16 bg-white border-t border-slate-200">
-        <div className="container mx-auto px-4">
-          <h2 className="font-display text-2xl md:text-3xl font-extrabold uppercase text-slate-900 text-center mb-10">
-            Trusted By {data.city} Homeowners
-          </h2>
-          <TrustSeals />
         </div>
       </section>
 
