@@ -15,6 +15,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ["Inter", "sans-serif"],
+        display: ["Barlow Condensed", "Barlow", "Inter", "sans-serif"],
+        heading: ["Barlow", "Inter", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -27,7 +29,8 @@ export default {
           foreground: "hsl(var(--primary-foreground))",
           deep: "hsl(var(--primary-deep))",
           light: "hsl(var(--primary-light))",
-          100: "#dbeafe",
+          soft: "hsl(var(--primary-soft))",
+          100: "hsl(var(--primary) / 0.12)",
         },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
@@ -56,8 +59,8 @@ export default {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "calc(var(--radius) - 1px)",
+        sm: "calc(var(--radius) - 2px)",
       },
     },
   },

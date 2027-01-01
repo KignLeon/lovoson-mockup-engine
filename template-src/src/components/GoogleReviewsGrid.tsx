@@ -14,18 +14,18 @@ export function GoogleLogo({ className = "w-5 h-5" }: { className?: string }) {
 
 export function GoogleFiveStarBadge({ rating, reviewCount }: { rating: string; reviewCount: number }) {
   return (
-    <div className="inline-flex items-center gap-3 bg-white border border-slate-200 rounded-2xl px-5 py-3 shadow-sm">
+    <div className="inline-flex items-center gap-3 bg-white border border-slate-200 rounded-[4px] px-5 py-3 shadow-sm">
       <GoogleLogo className="w-7 h-7 shrink-0" />
       <div className="text-left">
         <div className="flex items-center gap-1.5">
-          <span className="font-extrabold text-slate-900 text-lg leading-none">{rating}</span>
+          <span className="font-display font-extrabold text-slate-900 text-lg leading-none">{rating}</span>
           <div className="flex items-center gap-0.5">
             {[1, 2, 3, 4, 5].map((s) => (
               <Star key={s} size={15} className="fill-[#f59e0b] text-[#f59e0b]" />
             ))}
           </div>
         </div>
-        <p className="text-xs font-medium text-slate-500 mt-1">
+        <p className="text-xs font-semibold text-slate-600 mt-1">
           {reviewCount > 0 ? `${reviewCount}+ Verified Google Reviews` : "5-Star Rated on Google"}
         </p>
       </div>
@@ -49,17 +49,19 @@ export function GoogleReviewsGrid({ reviews }: { reviews: SiteReview[] }) {
         return (
           <div
             key={`${review.author}-${i}`}
-            className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between text-left"
+            className="bg-white rounded-[4px] border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition-colors flex flex-col justify-between text-left"
           >
             <div>
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold text-sm flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-[4px] bg-slate-100 border border-slate-200 text-slate-900 font-display font-extrabold text-sm flex items-center justify-center shrink-0">
                     {initialsOf(review.author)}
                   </div>
                   <div className="min-w-0">
-                    <div className="font-bold text-slate-900 text-sm truncate">{review.author}</div>
-                    <div className="text-xs text-slate-500 truncate">{review.location}</div>
+                    <div className="font-display font-bold text-slate-900 text-base leading-tight truncate">
+                      {review.author}
+                    </div>
+                    <div className="text-xs text-slate-500 truncate mt-0.5">{review.location}</div>
                   </div>
                 </div>
                 <GoogleLogo className="w-5 h-5 shrink-0 mt-0.5" />
@@ -85,8 +87,8 @@ export function GoogleReviewsGrid({ reviews }: { reviews: SiteReview[] }) {
             </div>
 
             {review.isGoogleReview && (
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                <BadgeCheck size={14} className="text-primary" />
+              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <BadgeCheck size={14} className="text-primary shrink-0" />
                 <span>Verified Google Review</span>
               </div>
             )}

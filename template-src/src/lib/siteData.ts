@@ -1,7 +1,15 @@
+export interface SiteFaq {
+  q: string;
+  a: string;
+}
+
 export interface SiteService {
+  slug?: string;
   title: string;
   desc: string;
   image: string;
+  highlights?: string[];
+  faqs?: SiteFaq[];
 }
 
 export interface SiteReview {
@@ -16,8 +24,12 @@ export interface MockupSiteData {
   slug: string;
   businessName: string;
   initials: string;
+  tradeKey?: string;
   tradeDisplay: string;
   tradeLower: string;
+  brandColor?: string;
+  brandHex?: string;
+  canonicalUrl?: string;
   city: string;
   state: string;
   location: string;
@@ -53,6 +65,7 @@ export interface MockupSiteData {
   services: SiteService[];
   reviews: SiteReview[];
   areas: string[];
+  faqs?: SiteFaq[];
   conversion: {
     vslUrl: string;
     enrollUrl: string;
@@ -66,6 +79,17 @@ declare global {
   }
 }
 
+export function slugifyService(title: string): string {
+  return String(title || "")
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/g, "");
+}
+
 const DEFAULT_FALLBACK_IMAGE =
   "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=80";
 
@@ -73,6 +97,7 @@ const FALLBACK_DATA: MockupSiteData = {
   slug: "preview",
   businessName: "Local Pro Contractors",
   initials: "LP",
+  tradeKey: "handyman",
   tradeDisplay: "Contracting",
   tradeLower: "contracting",
   city: "San Diego",
@@ -126,19 +151,67 @@ const FALLBACK_DATA: MockupSiteData = {
   },
   services: [
     {
+      slug: "residential-service-and-repair",
       title: "Residential Service & Repair",
       desc: "Fast diagnostics and dependable repairs completed cleanly the first time.",
       image: DEFAULT_FALLBACK_IMAGE,
+      highlights: [
+        "Thorough troubleshooting and clear upfront estimates",
+        "Clean, code-compliant workmanship on every visit",
+        "Respectful crew that protects floors and leaves zero mess",
+      ],
+      faqs: [
+        {
+          q: "How quickly can you schedule a repair?",
+          a: "We offer prompt local scheduling and prioritize urgent safety or service disruptions.",
+        },
+        {
+          q: "Do you provide written pricing before starting work?",
+          a: "Yes. You receive a clear, itemized estimate before any work begins.",
+        },
+      ],
     },
     {
+      slug: "full-installations-and-upgrades",
       title: "Full Installations & Upgrades",
       desc: "Quality materials and experienced installation built for long-term performance.",
       image: DEFAULT_FALLBACK_IMAGE,
+      highlights: [
+        "Durable contractor-grade materials matched to your property",
+        "Licensed, insured installation completed on schedule",
+        "Full testing and walkthrough before final sign-off",
+      ],
+      faqs: [
+        {
+          q: "Do you handle permits and inspections when required?",
+          a: "Yes. We manage necessary permits and ensure every installation meets local code requirements.",
+        },
+        {
+          q: "Can you upgrade older systems without major disruption?",
+          a: "We plan each job carefully to keep disruption low and finish on an agreed timeline.",
+        },
+      ],
     },
     {
+      slug: "inspections-and-preventative-care",
       title: "Inspections & Preventative Care",
       desc: "Catch small issues early with thorough inspections and honest recommendations.",
       image: DEFAULT_FALLBACK_IMAGE,
+      highlights: [
+        "Comprehensive safety and performance checks",
+        "Straightforward reports with zero pushy upsells",
+        "Preventative maintenance that avoids costly emergencies",
+      ],
+      faqs: [
+        {
+          q: "How often should I schedule a preventative inspection?",
+          a: "For most homes and businesses, an annual checkup helps catch wear before it becomes an expensive repair.",
+        },
+        {
+          q: "What is included in your inspection?",
+          a: "We inspect key components for wear, code issues, and safety risks, then walk you through our findings.",
+        },
+      ],
     },
   ],
   reviews: [
@@ -151,6 +224,16 @@ const FALLBACK_DATA: MockupSiteData = {
     },
   ],
   areas: ["San Diego", "La Mesa", "El Cajon", "Chula Vista"],
+  faqs: [
+    {
+      q: "Are your estimates really free?",
+      a: "Yes. Call or submit a request online for a straightforward, no-obligation quote.",
+    },
+    {
+      q: "Do you serve both residential and commercial properties?",
+      a: "Yes. Our experienced team handles projects for homeowners, property managers, and local businesses.",
+    },
+  ],
   conversion: {
     vslUrl: "https://www.lovoson.com/about/",
     enrollUrl: "https://buy.stripe.com/14AaEXgkN8VJ31ggeaeQM0x",

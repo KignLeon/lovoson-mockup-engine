@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -15,11 +15,12 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
 
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 32 95% 44%;
+    --primary-foreground: 222.2 47.4% 11.2%;
 
-    --primary-deep: 224.3 76.3% 48%;
-    --primary-light: 217.2 91.2% 59.8%;
+    --primary-deep: 26 90% 37%;
+    --primary-light: 38 92% 62%;
+    --primary-soft: 38 90% 94%;
 
     --secondary: 210 40% 98%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -35,27 +36,48 @@
 
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --ring: 32 95% 44%;
 
-    --radius: 0.75rem;
+    --radius: 0.2rem;
   }
 }
 
 @layer utilities {
   .glass-card {
-    @apply bg-white/90 backdrop-blur-md border border-black/5 shadow-sm;
+    @apply bg-white border border-slate-200 shadow-sm;
+  }
+
+  .contractor-card {
+    @apply bg-white border border-slate-200 shadow-sm;
+  }
+
+  .contractor-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .contractor-stripe {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 10px,
+      rgba(15, 23, 42, 0.03) 10px,
+      rgba(15, 23, 42, 0.03) 20px
+    );
   }
 
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-br from-primary to-[#3b82f6];
+    @apply text-primary;
   }
 
   .btn-gradient {
-    @apply bg-gradient-to-br from-primary to-[#1d4ed8] text-white shadow-[0_4px_14px_0_rgba(37,99,235,0.4)] hover:shadow-[0_6px_20px_rgba(37,99,235,0.28)] hover:from-[#1d4ed8] hover:to-[#1e40af] transition-all duration-300;
+    @apply bg-primary text-primary-foreground hover:bg-primary-deep transition-colors duration-200 shadow-sm font-bold tracking-wide;
   }
 
   .section-tag {
-    @apply inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[1px] text-primary;
+    @apply inline-flex items-center gap-2 border-l-[3px] border-primary bg-slate-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-800 rounded-[2px];
   }
 
   .pb-safe {
@@ -69,6 +91,13 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground antialiased font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
   }
 }

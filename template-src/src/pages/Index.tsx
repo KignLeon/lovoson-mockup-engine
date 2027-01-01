@@ -1,10 +1,21 @@
 import { useState } from "react";
-import { Check, Star, Shield, Wrench, ThumbsUp, DollarSign, ArrowRight } from "lucide-react";
+import {
+  Check,
+  Star,
+  ShieldCheck,
+  Wrench,
+  ThumbsUp,
+  BadgeDollarSign,
+  ArrowRight,
+  Phone,
+  ChevronDown,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { SEO } from "@/components/SEO";
-import { getSiteData, handleImgFallback } from "@/lib/siteData";
+import { getSiteData, handleImgFallback, slugifyService } from "@/lib/siteData";
 import { GoogleLogo, GoogleFiveStarBadge, GoogleReviewsGrid } from "@/components/GoogleReviewsGrid";
+import { ContractorBadge } from "@/components/ContractorBadge";
 
 const Index = () => {
   const data = getSiteData();
@@ -17,6 +28,7 @@ const Index = () => {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,24 +45,45 @@ const Index = () => {
   const galleryPreview = data.media.galleryImages.slice(0, 4);
   const reviewStatNumber = data.reviewCount > 0 ? `${data.reviewCount}+` : "500+";
   const reviewStatLabel = data.reviewCount > 0 ? "Google Reviews" : "Projects Completed";
+  const faqs = data.faqs && data.faqs.length > 0 ? data.faqs : [];
+
+  const homeJsonLd =
+    faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.a,
+            },
+          })),
+        }
+      : undefined;
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full bg-white">
       <SEO
         title={`${data.businessName} | Professional ${data.tradeDisplay} Services in ${data.city}`}
-        description={`${data.businessName} delivers premium ${data.tradeLower} services for ${data.location} homes and businesses. Quality workmanship, honest pricing, and results you can trust.`}
+        description={`${data.businessName} delivers reliable ${data.tradeLower} services for ${data.location} homes and businesses. Quality workmanship, honest pricing, and results you can trust.`}
+        canonicalPath="/"
+        jsonLd={homeJsonLd}
       />
 
       {/* 1. HERO */}
-      <section className="relative w-full min-h-[85vh] flex items-center pt-10 pb-24 lg:py-16">
+      <section className="relative w-full min-h-[85vh] flex items-center pt-12 pb-24 lg:py-16 bg-[#0f172a]">
         <div className="absolute inset-0 z-0">
           <img
             src={data.media.heroImage}
             alt={`${data.businessName} ${data.tradeLower} in ${data.location}`}
+            fetchPriority="high"
+            decoding="async"
             onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-slate-950/70" />
+          <div className="absolute inset-0 bg-[#0f172a]/80 contractor-grid-bg" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
@@ -59,10 +92,10 @@ const Index = () => {
               href={data.googleMapsUri}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/25 px-5 py-2.5 mb-6 shadow-lg backdrop-blur-sm transition-colors"
+              className="inline-flex items-center gap-3 rounded-[4px] bg-white/10 hover:bg-white/15 border border-white/25 px-4 py-2 mb-6 transition-colors"
             >
               <div className="flex items-center gap-1.5">
-                <GoogleLogo className="w-5 h-5" />
+                <GoogleLogo className="w-4 h-4" />
                 <span className="text-white font-semibold text-sm">Google</span>
               </div>
               <div className="flex items-center gap-0.5">
@@ -70,15 +103,18 @@ const Index = () => {
                   <Star key={s} size={14} className="fill-[#f59e0b] text-[#f59e0b]" />
                 ))}
               </div>
-              <span className="text-white/95 text-sm font-medium">
+              <span className="text-white/95 text-sm font-semibold">
                 {data.rating} Rating{data.reviewCount > 0 ? ` (${data.reviewCount} Reviews)` : ""}
               </span>
             </a>
 
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] mb-6">
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.06] mb-6 text-white">
               Professional
               <br />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#60a5fa] to-[#3b82f6]">
+              <span
+                className="underline decoration-4 underline-offset-8 decoration-primary"
+                style={{ color: "hsl(var(--primary-light))" }}
+              >
                 {data.tradeDisplay} Services.
               </span>
             </h1>
@@ -89,38 +125,45 @@ const Index = () => {
 
             <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mb-8">
               <Link to="/contact" className="w-full sm:w-auto">
-                <Button size="lg" className="btn-gradient rounded-xl text-base h-14 px-8 w-full sm:w-auto font-semibold">
-                  Get Free Quote ⚡
+                <Button
+                  size="lg"
+                  className="bg-primary hover:bg-primary-deep text-primary-foreground rounded-[4px] text-base h-14 px-8 w-full sm:w-auto font-bold transition-colors"
+                >
+                  Get Free Quote
+                  <ArrowRight size={18} className="ml-2" />
                 </Button>
               </Link>
               <a href={`tel:${data.phoneRaw}`} className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full rounded-xl text-base h-14 px-8 bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white font-semibold"
+                  className="w-full rounded-[4px] text-base h-14 px-8 bg-transparent border-2 border-white/40 text-white hover:bg-white/10 hover:text-white font-bold"
                 >
+                  <Phone size={18} className="mr-2" />
                   Call {data.phone}
                 </Button>
               </a>
             </div>
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-slate-200">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-200">
               <span className="flex items-center gap-1.5">
-                <Check size={16} className="text-primary-light" /> Licensed &amp; Insured
+                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> Licensed &amp; Insured
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={16} className="text-primary-light" /> Free Estimates
+                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> Free Estimates
               </span>
               <span className="flex items-center gap-1.5">
-                <Check size={16} className="text-primary-light" /> {data.rating}-Star Rated
+                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> {data.rating}-Star Rated
               </span>
             </div>
           </div>
 
           <div className="lg:col-span-5">
-            <div className="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary to-primary-light" />
-              <h3 className="text-2xl font-extrabold text-slate-900 mb-1.5">Get a Free Quote ⚡</h3>
+            <div className="bg-white rounded-[6px] border border-slate-200 shadow-2xl p-6 md:p-8 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
+              <h3 className="font-display text-2xl font-extrabold text-slate-900 mb-1.5">
+                Get a Free Quote
+              </h3>
               <p className="text-slate-600 mb-6 text-sm">
                 Tell {data.businessName} about your project and get a fast response.
               </p>
@@ -128,45 +171,56 @@ const Index = () => {
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700">Full Name</label>
+                    <label htmlFor="hero-quote-name" className="text-sm font-semibold text-slate-800">Full Name</label>
                     <input
+                      id="hero-quote-name"
+                      name="fullName"
+                      autoComplete="name"
                       required
                       type="text"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-white text-slate-900"
+                      className="w-full rounded-[3px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors bg-white text-slate-900"
                       placeholder="John Doe"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700">Phone</label>
+                    <label htmlFor="hero-quote-phone" className="text-sm font-semibold text-slate-800">Phone</label>
                     <input
+                      id="hero-quote-phone"
+                      name="phone"
+                      autoComplete="tel"
                       required
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-white text-slate-900"
+                      className="w-full rounded-[3px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors bg-white text-slate-900"
                       placeholder={data.phone}
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Email</label>
+                  <label htmlFor="hero-quote-email" className="text-sm font-semibold text-slate-800">Email</label>
                   <input
+                    id="hero-quote-email"
+                    name="email"
+                    autoComplete="email"
                     required
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-white text-slate-900"
+                    className="w-full rounded-[3px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors bg-white text-slate-900"
                     placeholder="john@example.com"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Service Needed</label>
+                  <label htmlFor="hero-quote-service" className="text-sm font-semibold text-slate-800">Service Needed</label>
                   <select
+                    id="hero-quote-service"
+                    name="service"
                     value={formData.service}
                     onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-white text-slate-700"
+                    className="w-full rounded-[3px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors bg-white text-slate-800"
                   >
                     <option value="">Select a service...</option>
                     {data.services.map((s, idx) => (
@@ -177,27 +231,30 @@ const Index = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-sm font-medium text-slate-700">Project Details</label>
+                  <label htmlFor="hero-quote-details" className="text-sm font-semibold text-slate-800">Project Details</label>
                   <textarea
+                    id="hero-quote-details"
+                    name="details"
                     value={formData.details}
                     onChange={(e) => setFormData({ ...formData, details: e.target.value })}
                     rows={3}
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-colors bg-white text-slate-900 resize-none"
+                    className="w-full rounded-[4px] border border-slate-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary transition-colors bg-white text-slate-900 resize-none"
                     placeholder="Briefly describe what you need help with..."
                   />
                 </div>
 
                 {submitted ? (
-                  <div className="p-3.5 bg-green-50 text-green-800 rounded-lg text-sm font-medium text-center border border-green-200">
+                  <div className="p-3.5 bg-green-50 text-green-900 rounded-[4px] text-sm font-medium text-center border border-green-300">
                     Quote request received! On your live site, {data.businessName} gets an instant notification and the homeowner receives an automatic SMS reply within seconds.
                   </div>
                 ) : (
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="w-full btn-gradient rounded-xl h-12 text-base font-semibold mt-2"
+                    className="w-full bg-primary hover:bg-primary-deep text-primary-foreground rounded-[4px] h-12 text-base font-bold mt-2 transition-colors"
                   >
-                    {submitting ? "Sending..." : "Get My Free Quote ⚡"}
+                    {submitting ? "Sending..." : "Get My Free Quote"}
+                    {!submitting && <ArrowRight size={18} className="ml-2" />}
                   </Button>
                 )}
 
@@ -211,31 +268,41 @@ const Index = () => {
       </section>
 
       {/* 2. STATS BAR */}
-      <section className="py-10 bg-white relative z-20 -mt-10 mx-4 rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-100 max-w-7xl lg:mx-auto">
+      <section className="py-10 bg-white relative z-20 -mt-10 mx-4 rounded-[6px] shadow-lg border border-slate-200 border-t-4 border-t-primary max-w-7xl lg:mx-auto">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:divide-x divide-slate-100">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:divide-x divide-slate-200">
             <div className="flex flex-col items-center text-center px-4">
-              <span className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">
+              <span className="font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">
                 {data.yearsExp}+
               </span>
-              <span className="text-sm font-medium text-slate-500">Years Experience</span>
-            </div>
-            <div className="flex flex-col items-center text-center px-4">
-              <span className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-1 flex items-center gap-1">
-                {data.rating}
-                <Star className="fill-[#f59e0b] text-[#f59e0b]" size={24} />
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Years Experience
               </span>
-              <span className="text-sm font-medium text-slate-500">Google Rating</span>
             </div>
             <div className="flex flex-col items-center text-center px-4">
-              <span className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">
+              <span className="font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-1 flex items-center gap-1.5">
+                {data.rating}
+                <Star className="fill-[#f59e0b] text-[#f59e0b]" size={22} />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Google Rating
+              </span>
+            </div>
+            <div className="flex flex-col items-center text-center px-4">
+              <span className="font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">
                 {reviewStatNumber}
               </span>
-              <span className="text-sm font-medium text-slate-500">{reviewStatLabel}</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                {reviewStatLabel}
+              </span>
             </div>
             <div className="flex flex-col items-center text-center px-4">
-              <span className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">100%</span>
-              <span className="text-sm font-medium text-slate-500">Satisfaction Focus</span>
+              <span className="font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-1">
+                100%
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Satisfaction Focus
+              </span>
             </div>
           </div>
         </div>
@@ -246,58 +313,63 @@ const Index = () => {
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="relative">
-              <div className="absolute -inset-4 bg-primary/5 rounded-[2rem] transform -rotate-3 z-0" />
+              <div className="hidden sm:block absolute -bottom-4 -left-4 w-full h-full bg-slate-100 border border-slate-200 rounded-[6px] z-0" />
               <img
                 src={data.media.aboutImage}
                 alt={`About ${data.businessName}`}
+                loading="lazy"
+                decoding="async"
                 onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
-                className="relative z-10 w-full h-[440px] sm:h-[500px] object-cover rounded-2xl shadow-xl"
+                className="relative z-10 w-full h-[440px] sm:h-[500px] object-cover rounded-[3px] border border-slate-200 shadow-md"
               />
-              <div className="absolute -bottom-6 right-2 sm:-right-6 glass-card p-5 sm:p-6 rounded-xl z-20 max-w-[210px] shadow-lg">
+              <div className="absolute -bottom-6 right-2 sm:-right-6 bg-[#0f172a] text-white p-5 sm:p-6 rounded-[6px] z-20 max-w-[225px] shadow-xl border-l-4 border-primary">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="bg-primary/10 p-2 rounded-full text-primary">
-                    <Shield size={22} />
+                  <div className="bg-primary/20 p-2 rounded-[4px]">
+                    <ShieldCheck size={20} style={{ color: "hsl(var(--primary-light))" }} />
                   </div>
-                  <span className="font-bold text-slate-900 text-lg">Trusted</span>
+                  <span className="font-display font-bold text-white text-lg">Trusted Crew</span>
                 </div>
-                <p className="text-xs text-slate-600 font-medium">
+                <p className="text-xs text-slate-300 leading-relaxed">
                   Dedicated local {data.tradeLower} professionals serving {data.city}.
                 </p>
               </div>
             </div>
 
             <div>
-              <div className="section-tag mb-6">About Us</div>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
+              <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+                <span className="w-6 h-[2px] bg-primary" />
+                About Us
+              </div>
+              <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">
                 {data.city}&apos;s Trusted <br className="hidden md:block" />
-                <span className="text-gradient">{data.tradeDisplay} Experts</span>
+                <span className="text-primary">{data.tradeDisplay} Experts</span>
               </h2>
               <div className="space-y-4 text-lg text-slate-600 mb-8 leading-relaxed">
                 <p>{data.copy.aboutParagraph1}</p>
                 <p>{data.copy.aboutParagraph2}</p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 mb-10">
-                <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                  <Shield size={20} className="text-primary shrink-0" />
-                  <span className="font-semibold text-slate-800 text-sm">Licensed &amp; Insured</span>
+              <div className="grid grid-cols-2 gap-3 mb-10">
+                <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-[4px] border border-slate-200">
+                  <ShieldCheck size={20} className="text-primary shrink-0" />
+                  <span className="font-bold text-slate-900 text-sm">Licensed &amp; Insured</span>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-[4px] border border-slate-200">
                   <Wrench size={20} className="text-primary shrink-0" />
-                  <span className="font-semibold text-slate-800 text-sm">Expert Craftsmanship</span>
+                  <span className="font-bold text-slate-900 text-sm">Expert Craftsmanship</span>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
-                  <DollarSign size={20} className="text-primary shrink-0" />
-                  <span className="font-semibold text-slate-800 text-sm">Free Estimates</span>
+                <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-[4px] border border-slate-200">
+                  <BadgeDollarSign size={20} className="text-primary shrink-0" />
+                  <span className="font-bold text-slate-900 text-sm">Free Estimates</span>
                 </div>
-                <div className="flex items-center gap-3 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <div className="flex items-center gap-3 bg-slate-50 p-3.5 rounded-[4px] border border-slate-200">
                   <Star size={20} className="text-primary shrink-0" />
-                  <span className="font-semibold text-slate-800 text-sm">{data.rating}-Star Rated</span>
+                  <span className="font-bold text-slate-900 text-sm">{data.rating}-Star Rated</span>
                 </div>
               </div>
 
               <Link to="/about">
-                <Button className="btn-gradient rounded-xl px-8 h-12 text-base font-semibold group">
+                <Button className="bg-primary hover:bg-primary-deep text-primary-foreground rounded-[4px] px-8 h-12 text-base font-bold group transition-colors">
                   Learn More About Us
                   <ArrowRight size={18} className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </Button>
@@ -307,67 +379,69 @@ const Index = () => {
         </div>
       </section>
 
-      <div className="w-full overflow-hidden leading-none">
-        <svg
-          className="relative block w-full h-[60px]"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118,130.85,121.75,199.15,110.15,241.7,102.94,282.72,81.42,321.39,56.44Z"
-            fill="#f8fafc"
-          />
-        </svg>
-      </div>
-
       {/* 4. SERVICES PREVIEW */}
-      <section className="py-24 bg-slate-50">
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <div className="section-tag mb-4">Our Services</div>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
-              Professional <span className="text-gradient">Solutions</span>
+            <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+              <span className="w-6 h-[2px] bg-primary" />
+              Our Services
+              <span className="w-6 h-[2px] bg-primary" />
+            </div>
+            <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Professional <span className="text-primary">Solutions</span>
             </h2>
             <p className="text-lg text-slate-600">{data.copy.servicesIntro}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {featuredServices.map((service, i) => (
-              <div
-                key={i}
-                className="glass-card rounded-2xl overflow-hidden group hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col"
-              >
-                <div className="h-56 overflow-hidden">
-                  <img
-                    src={data.media.serviceImages[i] || service.image}
-                    alt={`${service.title} by ${data.businessName}`}
-                    onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-8 flex-1 flex flex-col">
-                  <h3 className="text-xl font-bold text-slate-900 mb-3">{service.title}</h3>
-                  <p className="text-slate-600 mb-6 flex-1 leading-relaxed">{service.desc}</p>
-                  <Link
-                    to="/services"
-                    className="inline-flex items-center font-semibold text-primary hover:text-primary-deep transition-colors"
-                  >
-                    Learn more <ArrowRight size={16} className="ml-1" />
+            {featuredServices.map((service, i) => {
+              const serviceSlug = service.slug || slugifyService(service.title);
+              const detailPath = `/services/${serviceSlug}`;
+              return (
+                <article
+                  key={serviceSlug}
+                  className="bg-white rounded-[3px] border border-slate-200 overflow-hidden group hover:border-primary hover:shadow-lg transition-all duration-300 flex flex-col"
+                >
+                  <Link to={detailPath} className="h-56 overflow-hidden block relative">
+                    <img
+                      src={data.media.serviceImages[i] || service.image}
+                      alt={`${service.title} by ${data.businessName}`}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </Link>
-                </div>
-              </div>
-            ))}
+                  <div className="p-7 flex-1 flex flex-col border-t-2 border-slate-100 group-hover:border-primary transition-colors">
+                    <Link to={detailPath}>
+                      <h3 className="font-display text-2xl font-extrabold uppercase tracking-[0.015em] text-slate-900 mb-2.5 group-hover:text-primary transition-colors">
+                        {service.title}
+                      </h3>
+                    </Link>
+                    <p className="text-slate-600 mb-6 flex-1 leading-relaxed text-sm md:text-base">
+                      {service.desc}
+                    </p>
+                    <Link
+                      to={detailPath}
+                      className="inline-flex items-center font-bold text-sm text-primary hover:text-primary-deep transition-colors uppercase tracking-wide"
+                    >
+                      Learn more <ArrowRight size={16} className="ml-1.5" />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
           <div className="text-center">
             <Link to="/services">
               <Button
                 variant="outline"
-                className="rounded-xl px-8 h-12 text-base font-semibold border-slate-300 text-slate-700 hover:bg-slate-100"
+                className="rounded-[4px] px-8 h-12 text-base font-bold border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
               >
-                View All Services &rarr;
+                View All Services
+                <ArrowRight size={18} className="ml-2" />
               </Button>
             </Link>
           </div>
@@ -375,21 +449,25 @@ const Index = () => {
       </section>
 
       {/* 5. GALLERY PREVIEW */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div>
-              <div className="section-tag mb-4">Our Projects</div>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-                Project <span className="text-gradient">Gallery</span>
+              <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+                <span className="w-6 h-[2px] bg-primary" />
+                Our Projects
+              </div>
+              <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+                Project <span className="text-primary">Gallery</span>
               </h2>
             </div>
             <Link to="/gallery">
               <Button
                 variant="outline"
-                className="rounded-xl px-6 h-11 text-sm font-semibold border-slate-300 text-slate-700 hover:bg-slate-50"
+                className="rounded-[4px] px-6 h-11 text-sm font-bold border-2 border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
               >
-                View Full Gallery &rarr;
+                View Full Gallery
+                <ArrowRight size={16} className="ml-2" />
               </Button>
             </Link>
           </div>
@@ -399,18 +477,22 @@ const Index = () => {
               <Link
                 key={i}
                 to="/gallery"
-                className={`rounded-xl overflow-hidden group relative block ${
-                  i === 0 || i === 3 ? "md:col-span-2 md:row-span-2 min-h-[220px] md:min-h-[340px]" : "min-h-[160px]"
+                className={`rounded-[6px] border border-slate-200 overflow-hidden group relative block ${
+                  i === 0 || i === 3
+                    ? "md:col-span-2 md:row-span-2 min-h-[220px] md:min-h-[340px]"
+                    : "min-h-[160px]"
                 }`}
               >
-                <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center">
-                  <div className="bg-white/90 backdrop-blur-sm p-3 rounded-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                    <ArrowRight size={20} className="text-primary" />
+                <div className="absolute inset-0 bg-[#0f172a]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center">
+                  <div className="bg-white p-3 rounded-[4px] shadow-md transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                    <ArrowRight size={20} className="text-slate-900" />
                   </div>
                 </div>
                 <img
                   src={img}
                   alt={`${data.businessName} project ${i + 1}`}
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
                   className="w-full h-full object-cover aspect-square md:aspect-auto group-hover:scale-105 transition-transform duration-700"
                 />
@@ -421,14 +503,16 @@ const Index = () => {
       </section>
 
       {/* 6. TESTIMONIALS / GOOGLE REVIEWS */}
-      <section className="py-24 bg-slate-50 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl transform translate-x-1/3 -translate-y-1/3 pointer-events-none" />
-
-        <div className="container mx-auto px-4 relative z-10">
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
+        <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <div className="section-tag mb-4">Real Reviews</div>
-            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-5">
-              What Our Customers <span className="text-gradient">Say</span>
+            <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+              <span className="w-6 h-[2px] bg-primary" />
+              Real Reviews
+              <span className="w-6 h-[2px] bg-primary" />
+            </div>
+            <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-5">
+              What Our Customers <span className="text-primary">Say</span>
             </h2>
             <p className="text-lg text-slate-600 mb-6">
               See what {data.city} homeowners are saying about {data.businessName} on Google.
@@ -436,7 +520,9 @@ const Index = () => {
 
             <div className="flex flex-col items-center justify-center gap-2">
               <div className="flex items-center gap-3">
-                <span className="text-4xl font-extrabold text-slate-900">{data.rating}</span>
+                <span className="font-display text-4xl font-extrabold text-slate-900">
+                  {data.rating}
+                </span>
                 <div className="flex flex-col items-start gap-1">
                   <div className="flex gap-1">
                     {[1, 2, 3, 4, 5].map((s) => (
@@ -460,17 +546,20 @@ const Index = () => {
             <a href={data.googleMapsUri} target="_blank" rel="noopener noreferrer">
               <Button
                 variant="outline"
-                className="rounded-xl px-6 h-11 text-sm font-semibold border-slate-300 text-slate-700 hover:bg-slate-100"
+                className="rounded-[4px] px-6 h-11 text-sm font-bold border-2 border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
               >
-                See All Reviews on Google &rarr;
+                See All Reviews on Google
+                <ArrowRight size={16} className="ml-2" />
               </Button>
             </a>
           </div>
 
           {/* 7. REVIEW CTA */}
-          <div className="max-w-4xl mx-auto glass-card rounded-2xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 border-primary/10 bg-gradient-to-r from-white to-primary/5">
+          <div className="max-w-4xl mx-auto bg-white rounded-[6px] p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8 border border-slate-200 border-l-4 border-l-primary shadow-sm">
             <div className="text-center md:text-left">
-              <h3 className="text-2xl font-extrabold text-slate-900 mb-2">Loved Our Work? Tell Us!</h3>
+              <h3 className="font-display text-2xl font-extrabold text-slate-900 mb-2">
+                Loved Our Work? Tell Us!
+              </h3>
               <p className="text-slate-600">
                 Your feedback helps {data.businessName} continue providing 5-star service across {data.city}.
               </p>
@@ -480,9 +569,10 @@ const Index = () => {
               <Button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-review-modal"))}
-                className="btn-gradient rounded-xl px-8 h-12 text-base font-semibold w-full"
+                className="bg-primary hover:bg-primary-deep text-primary-foreground rounded-[4px] px-8 h-12 text-base font-bold w-full transition-colors"
               >
-                Leave a Review ⚡
+                Leave a Review
+                <Star size={16} className="ml-2 fill-current" />
               </Button>
             </div>
           </div>
@@ -490,17 +580,21 @@ const Index = () => {
       </section>
 
       {/* 8. WHY CHOOSE US */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4 text-center">
-          <div className="section-tag mb-4">Why Choose Us</div>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-16">
-            Why {data.city} Trusts <span className="text-gradient">{data.businessName}</span>
+          <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+            <span className="w-6 h-[2px] bg-primary" />
+            Why Choose Us
+            <span className="w-6 h-[2px] bg-primary" />
+          </div>
+          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-16">
+            Why {data.city} Trusts <span className="text-primary">{data.businessName}</span>
           </h2>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
-                icon: Shield,
+                icon: ShieldCheck,
                 title: "Licensed & Insured",
                 desc: "Fully credentialed local professionals for your peace of mind and protection.",
               },
@@ -522,47 +616,97 @@ const Index = () => {
             ].map((feature, i) => (
               <div
                 key={i}
-                className="flex flex-col items-center text-center p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-primary/20 hover:bg-primary/5 transition-colors group"
+                className="flex flex-col items-center text-center p-7 rounded-[3px] bg-slate-50 border border-slate-200 hover:border-primary hover:bg-white transition-colors group"
               >
-                <div className="w-16 h-16 bg-white rounded-2xl shadow-sm border border-slate-100 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                  <feature.icon size={32} className="text-primary" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">{feature.title}</h3>
-                <p className="text-slate-600">{feature.desc}</p>
+                <ContractorBadge variant="dark" size="lg" className="mb-6 group-hover:-translate-y-0.5">
+                  <feature.icon size={26} strokeWidth={2.4} />
+                </ContractorBadge>
+                <h3 className="font-display text-2xl font-extrabold uppercase tracking-[0.015em] text-slate-900 mb-2.5">
+                  {feature.title}
+                </h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{feature.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* 8.5 FAQS (when present) */}
+      {faqs.length > 0 && (
+        <section className="py-24 bg-slate-50 border-t border-slate-200">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <div className="text-center mb-12">
+              <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+                <span className="w-6 h-[2px] bg-primary" />
+                Common Questions
+                <span className="w-6 h-[2px] bg-primary" />
+              </div>
+              <h2 className="font-display text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+                Frequently Asked Questions
+              </h2>
+            </div>
+
+            <div className="space-y-3">
+              {faqs.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="bg-white rounded-[6px] border border-slate-200 overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left font-display font-bold text-slate-900 hover:bg-slate-50 transition-colors"
+                      aria-expanded={isOpen}
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronDown
+                        size={20}
+                        className={`text-primary shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5 pt-0 text-slate-600 leading-relaxed border-t border-slate-100">
+                        <p className="pt-4">{faq.a}</p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 9. CTA BANNER */}
-      <section className="py-20 bg-gradient-to-br from-primary to-primary-deep text-white text-center px-4 relative overflow-hidden">
-        <div
-          className="absolute inset-0 opacity-10 mix-blend-overlay bg-cover bg-center"
-          style={{ backgroundImage: `url('${data.media.heroImage}')` }}
-        />
+      <section className="py-20 bg-primary text-primary-foreground text-center px-4 relative overflow-hidden">
         <div className="container mx-auto relative z-10 flex flex-col items-center">
-          <h2 className="text-3xl md:text-5xl font-extrabold mb-6 max-w-3xl leading-tight">
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold mb-6 max-w-3xl leading-tight text-primary-foreground">
             {data.copy.ctaHeadline}
           </h2>
-          <p className="text-blue-100 text-lg md:text-xl mb-10 max-w-2xl">
+          <p className="text-primary-foreground/85 text-lg md:text-xl mb-10 max-w-2xl">
             {data.copy.ctaSubtext}
           </p>
           <div className="flex flex-col sm:flex-row gap-4">
             <Link to="/contact">
               <Button
                 size="lg"
-                className="bg-white text-primary hover:bg-slate-50 rounded-xl text-lg h-14 px-10 font-bold shadow-xl shadow-black/10"
+                className="bg-white text-slate-900 hover:bg-slate-100 border border-slate-900/15 rounded-[4px] text-lg h-14 px-10 font-bold shadow-md"
               >
-                Get a Free Quote ⚡
+                Get a Free Quote
+                <ArrowRight size={18} className="ml-2" />
               </Button>
             </Link>
             <a href={`tel:${data.phoneRaw}`}>
               <Button
                 size="lg"
                 variant="outline"
-                className="bg-transparent border-white/40 text-white hover:bg-white/10 hover:text-white rounded-xl text-lg h-14 px-8 font-bold"
+                className="bg-transparent border-2 border-current text-primary-foreground hover:bg-black/10 hover:text-primary-foreground rounded-[4px] text-lg h-14 px-8 font-bold"
               >
+                <Phone size={18} className="mr-2" />
                 Call {data.phone}
               </Button>
             </a>

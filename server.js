@@ -6,7 +6,14 @@ const path = require('node:path');
 const config = require('./lib/config');
 const store = require('./lib/store');
 const { enrichBusiness, lookupProfilePreview, fetchLiveGooglePhotoUri } = require('./lib/enricher');
-const { renderMockup, renderNotFoundPage, renderVslWrapperPage } = require('./lib/hydrator');
+const {
+  renderMockup,
+  renderSitemapXml,
+  renderRobotsTxt,
+  renderNotFoundPage,
+  renderVslWrapperPage
+} = require('./lib/hydrator');
+const { COLOR_PRESETS, normalizeHex, defaultColorForTrade } = require('./lib/color-utils');
 const ghl = require('./lib/ghl');
 const { renderAdminPage } = require('./lib/admin-ui');
 
@@ -21,7 +28,8 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8',
-  '.txt': 'text/plain; charset=utf-8'
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8'
 };
 
 function sendJson(res, status, data) {
@@ -40,6 +48,15 @@ function sendHtml(res, status, html) {
     'Content-Length': Buffer.byteLength(html)
   });
   res.end(html);
+}
+
+function sendText(res, status, contentType, body) {
+  res.writeHead(status, {
+    'Content-Type': contentType,
+    'Cache-Control': 'public, max-age=3600',
+    'Content-Length': Buffer.byteLength(body)
+  });
+  res.end(body);
 }
 
 function readBodyJson(req) {
@@ -73,6 +90,10 @@ function getBaseUrl(req) {
   const protoHeader = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim();
   const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || `127.0.0.1:${config.PORT}`).split(',')[0].trim();
   return `${protoHeader}://${hostHeader}`.replace(/\/+$/, '');
+}
+
+function resolveEffectiveColor(business = {}) {
+  return normalizeHex(business.brandColor) || defaultColorForTrade(business.tradeKey, business.tradeDisplay);
 }
 
 function checkWebhookAuth(req) {
@@ -213,6 +234,8 @@ async function handleGenerate(req, res) {
   const cd = (body.customData && typeof body.customData === 'object') ? body.customData : {};
   const pick = (...vals) => vals.find(v => v !== undefined && v !== null && String(v).trim() !== '') || '';
 
+  const requestedBrandColor = normalizeHex(pick(cd.brandColor, body.brandColor)) || '';
+
   const input = {
     contactId: pick(cd.contactId, cd.contact_id, body.contactId, body.contact_id, body.id),
     googleUrl: pick(cd.googleUrl, cd.google_profile_url, body.googleUrl, body.shareUrl, body.mapsUrl, body.googleProfileUrl, body.google_profile_url),
@@ -225,6 +248,7 @@ async function handleGenerate(req, res) {
     trade: pick(cd.trade, body.trade, body.industry, body.niche),
     placeId: pick(cd.placeId, cd.google_place_id, body.placeId, body.google_place_id),
     hours: pick(cd.hours, body.hours),
+    brandColor: requestedBrandColor,
     rating: body.rating ?? cd.rating,
     reviewCount: body.reviewCount ?? cd.reviewCount,
     reviews: body.reviews,
@@ -241,8 +265,11 @@ async function handleGenerate(req, res) {
 
   try {
     const business = await enrichBusiness(input);
+    business.brandColor = requestedBrandColor;
+
     const slug = store.generateSlug(business.businessName, business.city);
     const now = new Date();
+    const baseUrl = getBaseUrl(req);
 
     const record = {
       slug,
@@ -261,7 +288,7 @@ async function handleGenerate(req, res) {
     };
 
     // Pre-delivery validation gate BEFORE saving or syncing to GHL
-    const { validation } = renderMockup(record);
+    const { validation, siteData } = renderMockup(record, baseUrl);
     if (!validation.ok) {
       await ghl.notifyDiscord({
         title: `Mockup Validation Failed: ${business.businessName}`,
@@ -277,7 +304,6 @@ async function handleGenerate(req, res) {
 
     store.saveMockup(record);
 
-    const baseUrl = getBaseUrl(req);
     const previewUrl = `${baseUrl}/m/${slug}`;
     const vslUrl = `${baseUrl}/vsl/${slug}`;
 
@@ -306,6 +332,7 @@ async function handleGenerate(req, res) {
       ok: true,
       slug,
       templateId: record.templateId,
+      brandColor: siteData.brandColor,
       previewUrl,
       vslUrl,
       expiresAt: record.expiresAt,
@@ -432,6 +459,38 @@ async function handleTogglePhotos(req, res, slug) {
   });
 }
 
+async function handleUpdateTheme(req, res, slug) {
+  let body;
+  try {
+    body = await readBodyJson(req);
+  } catch {
+    return sendJson(res, 400, { ok: false, error: 'Invalid JSON' });
+  }
+
+  const rec = store.getMockup(slug);
+  if (!rec) return sendJson(res, 404, { ok: false, error: 'Mockup not found' });
+
+  const rawColor = body.brandColor === undefined || body.brandColor === null ? '' : String(body.brandColor).trim();
+  if (rawColor === '') {
+    rec.business.brandColor = '';
+  } else {
+    const valid = normalizeHex(rawColor);
+    if (!valid) {
+      return sendJson(res, 400, { ok: false, error: 'Invalid hex color. Use #rrggbb or empty string for auto.' });
+    }
+    rec.business.brandColor = valid;
+  }
+
+  store.saveMockup(rec);
+  const effectiveHex = resolveEffectiveColor(rec.business);
+  return sendJson(res, 200, {
+    ok: true,
+    slug,
+    brandColor: effectiveHex,
+    auto: !rec.business.brandColor
+  });
+}
+
 function getIntegrationsStatus() {
   return {
     ghl: Boolean(config.GHL_SUBACCOUNT_TOKEN),
@@ -448,7 +507,7 @@ function getIntegrationsStatus() {
  * If a prospect opens a previously shared preview link after a server restart, automatically restores it
  * live from Google Places using the slug so prospects never hit a broken or expired page.
  */
-async function tryAutoRestoreMockup(slug) {
+async function tryAutoRestoreMockup(slug, baseUrl = '') {
   if (!config.GOOGLE_PLACES_API_KEY) return null;
   const cleaned = String(slug || '').replace(/-[0-9a-f]{4}$/i, '').replace(/-/g, ' ').trim();
   if (cleaned.split(/\s+/).length < 2) return null;
@@ -474,7 +533,7 @@ async function tryAutoRestoreMockup(slug) {
         vslClickedAt: null
       }
     };
-    const { validation } = renderMockup(record);
+    const { validation } = renderMockup(record, baseUrl);
     if (!validation.ok) return null;
     store.saveMockup(record);
     console.log(`[self-heal] Restored /m/${slug} live from Google Places (${business.businessName})`);
@@ -535,21 +594,45 @@ async function handleRequest(req, res) {
     const html = renderAdminPage({
       baseUrl: getBaseUrl(req),
       integrations: getIntegrationsStatus(),
-      webhookProtected: Boolean(config.WEBHOOK_SECRET && !config.ADMIN_PASSWORD)
+      webhookProtected: Boolean(config.WEBHOOK_SECRET && !config.ADMIN_PASSWORD),
+      colorPresets: COLOR_PRESETS
     });
     return sendHtml(res, 200, html);
   }
 
+  const sitemapMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/sitemap\.xml$/i);
+  if (req.method === 'GET' && sitemapMatch) {
+    const baseUrl = getBaseUrl(req);
+    let rec = store.getMockup(sitemapMatch[1]);
+    if (!rec) rec = await tryAutoRestoreMockup(sitemapMatch[1], baseUrl);
+    if (!rec) {
+      return sendText(res, 404, 'text/plain; charset=utf-8', 'Not Found');
+    }
+    return sendText(res, 200, 'application/xml; charset=utf-8', renderSitemapXml(rec, baseUrl));
+  }
+
+  const robotsMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/robots\.txt$/i);
+  if (req.method === 'GET' && robotsMatch) {
+    const baseUrl = getBaseUrl(req);
+    let rec = store.getMockup(robotsMatch[1]);
+    if (!rec) rec = await tryAutoRestoreMockup(robotsMatch[1], baseUrl);
+    if (!rec) {
+      return sendText(res, 404, 'text/plain; charset=utf-8', 'Not Found');
+    }
+    return sendText(res, 200, 'text/plain; charset=utf-8', renderRobotsTxt(rec, baseUrl));
+  }
+
   const mockupMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/?$/i);
   if (req.method === 'GET' && mockupMatch) {
+    const baseUrl = getBaseUrl(req);
     let rec = store.getMockup(mockupMatch[1]);
     if (!rec) {
-      rec = await tryAutoRestoreMockup(mockupMatch[1]);
+      rec = await tryAutoRestoreMockup(mockupMatch[1], baseUrl);
     }
     if (!rec) {
       return sendHtml(res, 404, renderNotFoundPage());
     }
-    const { html, validation } = renderMockup(rec);
+    const { html, validation } = renderMockup(rec, baseUrl);
     if (!validation.ok) {
       return sendJson(res, 500, { ok: false, error: 'Template validation failed', issues: validation.issues });
     }
@@ -582,13 +665,24 @@ async function handleRequest(req, res) {
   }
   if (req.method === 'GET' && pathname === '/api/mockups') {
     if (!requireAdmin(req, res)) return;
-    return sendJson(res, 200, { ok: true, mockups: store.listMockups() });
+    const mockups = store.listMockups().map(m => ({
+      ...m,
+      effectiveColor: resolveEffectiveColor(m.business),
+      autoColor: !normalizeHex(m.business?.brandColor)
+    }));
+    return sendJson(res, 200, { ok: true, mockups });
   }
 
   const photoToggleMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/photos$/i);
   if (req.method === 'POST' && photoToggleMatch) {
     if (!requireAdmin(req, res)) return;
     return handleTogglePhotos(req, res, photoToggleMatch[1]);
+  }
+
+  const themeMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)\/theme$/i);
+  if (req.method === 'POST' && themeMatch) {
+    if (!requireAdmin(req, res)) return;
+    return handleUpdateTheme(req, res, themeMatch[1]);
   }
 
   const deleteMatch = pathname.match(/^\/api\/mockups\/([a-z0-9-]+)$/i);

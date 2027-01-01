@@ -1,37 +1,89 @@
 import { useEffect } from "react";
+import { getSiteData } from "@/lib/siteData";
 
 interface SEOProps {
   title: string;
   description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-export function SEO({ title, description }: SEOProps) {
+function upsertMeta(selector: string, attrName: "name" | "property", attrValue: string, content: string) {
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
+export function SEO({ title, description, canonicalPath, jsonLd }: SEOProps) {
+  const jsonLdSerialized = jsonLd ? JSON.stringify(jsonLd) : "";
+
   useEffect(() => {
+    const data = getSiteData();
     document.title = title;
-    
-    // Update meta description
-    let metaDescription = document.querySelector('meta[name="description"]');
-    if (metaDescription) {
-      metaDescription.setAttribute("content", description);
-    } else {
-      metaDescription = document.createElement("meta");
-      metaDescription.setAttribute("name", "description");
-      metaDescription.setAttribute("content", description);
-      document.head.appendChild(metaDescription);
+
+    upsertMeta('meta[name="description"]', "name", "description", description);
+    upsertMeta('meta[property="og:title"]', "property", "og:title", title);
+    upsertMeta('meta[property="og:description"]', "property", "og:description", description);
+    upsertMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
+    upsertMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
+
+    if (canonicalPath !== undefined || data.canonicalUrl) {
+      const fallbackBase =
+        typeof window !== "undefined"
+          ? `${window.location.origin}${window.location.pathname}`
+          : "";
+      const base = String(data.canonicalUrl || fallbackBase).replace(/\/+$/, "");
+      const normalizedPath = canonicalPath
+        ? canonicalPath.startsWith("/")
+          ? canonicalPath
+          : `/${canonicalPath}`
+        : "";
+      const href =
+        normalizedPath && normalizedPath !== "/"
+          ? `${base}#${normalizedPath}`
+          : base;
+
+      if (href) {
+        let canonical = document.querySelector('link[rel="canonical"]');
+        if (!canonical) {
+          canonical = document.createElement("link");
+          canonical.setAttribute("rel", "canonical");
+          document.head.appendChild(canonical);
+        }
+        canonical.setAttribute("href", href);
+        upsertMeta('meta[property="og:url"]', "property", "og:url", href);
+        upsertMeta('meta[name="twitter:url"]', "name", "twitter:url", href);
+      }
+    }
+  }, [title, description, canonicalPath]);
+
+  useEffect(() => {
+    const scriptId = "route-jsonld";
+    const existing = document.getElementById(scriptId);
+
+    if (!jsonLdSerialized) {
+      if (existing) existing.remove();
+      return;
     }
 
-    // Update OG title
-    let ogTitle = document.querySelector('meta[property="og:title"]');
-    if (ogTitle) {
-      ogTitle.setAttribute("content", title);
+    let script = existing as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.id = scriptId;
+      document.head.appendChild(script);
     }
+    script.textContent = jsonLdSerialized;
 
-    // Update OG description
-    let ogDescription = document.querySelector('meta[property="og:description"]');
-    if (ogDescription) {
-      ogDescription.setAttribute("content", description);
-    }
-  }, [title, description]);
+    return () => {
+      const current = document.getElementById(scriptId);
+      if (current) current.remove();
+    };
+  }, [jsonLdSerialized]);
 
   return null;
 }

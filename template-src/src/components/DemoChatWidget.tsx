@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { MessageSquare, Send, X, Phone } from "lucide-react";
 import { getSiteData } from "@/lib/siteData";
+import { TradeMark } from "./TradeMark";
 
 interface ChatMsg {
   from: "bot" | "user";
@@ -57,23 +58,28 @@ export function DemoChatWidget() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={`Chat with ${data.businessName}`}
-          className="hidden lg:flex fixed bottom-5 right-5 z-40 items-center gap-2.5 bg-primary hover:bg-primary-deep text-white px-4 py-3 rounded-full shadow-lg shadow-primary/30 transition-transform hover:scale-105"
+          className="hidden lg:flex fixed bottom-5 right-5 z-40 items-center gap-2.5 bg-primary hover:bg-primary-deep text-primary-foreground px-4 py-3 rounded-[4px] border border-black/10 shadow-lg transition-colors"
         >
-          <MessageSquare size={18} />
-          <span className="text-sm font-semibold">Text Us</span>
+          <MessageSquare size={18} strokeWidth={2.2} />
+          <span className="font-display text-sm font-bold uppercase tracking-wide">Text Us</span>
         </button>
       )}
 
       {open && (
-        <div className="fixed bottom-20 lg:bottom-6 right-4 z-[95] w-[calc(100vw-2rem)] max-w-[360px] bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col">
-          <div className="bg-gradient-to-r from-primary to-primary-deep text-white px-4 py-3.5 flex items-center justify-between">
+        <div className="fixed bottom-20 lg:bottom-6 right-4 z-[95] w-[calc(100vw-2rem)] max-w-[360px] bg-white rounded-[4px] border border-slate-300 shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-primary text-primary-foreground px-4 py-3.5 flex items-center justify-between border-b border-black/10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs shrink-0">
-                {data.initials}
-              </div>
+              <TradeMark
+                tradeKey={data.tradeKey}
+                tradeDisplay={data.tradeDisplay}
+                initials={data.initials}
+                size="sm"
+              />
               <div className="min-w-0">
-                <div className="font-bold text-sm truncate">{data.businessName}</div>
-                <div className="text-[11px] text-blue-100 flex items-center gap-1.5">
+                <div className="font-display font-bold text-sm truncate leading-tight">
+                  {data.businessName}
+                </div>
+                <div className="text-[11px] text-primary-foreground/85 flex items-center gap-1.5 mt-0.5">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
                   Replies instantly via SMS
                 </div>
@@ -82,7 +88,7 @@ export function DemoChatWidget() {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="p-1.5 rounded-full hover:bg-white/15 transition-colors"
+              className="p-1.5 rounded-[4px] hover:bg-black/10 transition-colors"
               aria-label="Close chat"
             >
               <X size={18} />
@@ -96,10 +102,10 @@ export function DemoChatWidget() {
                 className={`flex ${m.from === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+                  className={`max-w-[85%] rounded-[4px] px-3.5 py-2.5 text-sm leading-relaxed ${
                     m.from === "user"
-                      ? "bg-primary text-white rounded-br-sm"
-                      : "bg-white text-slate-700 border border-slate-200/80 rounded-bl-sm shadow-sm"
+                      ? "bg-primary text-primary-foreground font-medium"
+                      : "bg-white text-slate-800 border border-slate-200 shadow-sm"
                   }`}
                 >
                   {m.text}
@@ -108,20 +114,20 @@ export function DemoChatWidget() {
             ))}
           </div>
 
-          <div className="px-3 pt-2 pb-1 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
+          <div className="px-3 pt-2.5 pb-1.5 bg-white border-t border-slate-200 flex flex-wrap gap-1.5">
             {["Free Estimate", "Our Services", "Business Hours"].map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => sendMessage(chip)}
-                className="text-xs font-medium px-2.5 py-1 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
+                className="text-xs font-semibold px-2.5 py-1 rounded-[3px] bg-slate-100 text-slate-800 border border-slate-200 hover:bg-primary hover:text-primary-foreground hover:border-primary transition-colors"
               >
                 {chip}
               </button>
             ))}
             <a
               href={`tel:${data.phoneRaw}`}
-              className="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200 inline-flex items-center gap-1"
+              className="text-xs font-semibold px-2.5 py-1 rounded-[3px] bg-slate-900 text-white hover:bg-slate-800 inline-flex items-center gap-1 transition-colors"
             >
               <Phone size={11} /> Call
             </a>
@@ -132,18 +138,18 @@ export function DemoChatWidget() {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 bg-white flex items-center gap-2"
+            className="p-3 bg-white flex items-center gap-2 border-t border-slate-100"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a question..."
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="flex-1 rounded-[4px] border border-slate-300 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
             />
             <button
               type="submit"
-              className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary-deep transition-colors shrink-0"
+              className="w-9 h-9 rounded-[4px] bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary-deep transition-colors shrink-0"
               aria-label="Send message"
             >
               <Send size={15} />
