@@ -16,6 +16,7 @@ import { SEO } from "@/components/SEO";
 import { getSiteData, handleImgFallback, slugifyService } from "@/lib/siteData";
 import { GoogleLogo, GoogleFiveStarBadge, GoogleReviewsGrid } from "@/components/GoogleReviewsGrid";
 import { ContractorBadge } from "@/components/ContractorBadge";
+import { TrustBadgeRow, TrustSeals } from "@/components/TrustBadges";
 
 const Index = () => {
   const data = getSiteData();
@@ -147,17 +148,7 @@ const Index = () => {
               </a>
             </div>
 
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-200">
-              <span className="flex items-center gap-1.5">
-                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> Licensed &amp; Insured
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> Free Estimates
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Check size={16} style={{ color: "hsl(var(--primary-light))" }} /> {data.rating}-Star Rated
-              </span>
-            </div>
+            <TrustBadgeRow />
           </div>
 
           <div className="lg:col-span-5">
@@ -579,6 +570,16 @@ const Index = () => {
               </Button>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* TRUST BAND */}
+      <section className="py-16 bg-white border-t border-slate-200">
+        <div className="container mx-auto px-4">
+          <h2 className="font-display text-2xl md:text-3xl font-extrabold uppercase text-slate-900 text-center mb-10">
+            Trusted By {data.city} Homeowners
+          </h2>
+          <TrustSeals />
         </div>
       </section>
 
