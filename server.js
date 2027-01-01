@@ -147,7 +147,7 @@ function serveStaticAsset(req, res, pathname) {
   const content = fs.readFileSync(requested);
   res.writeHead(200, {
     'Content-Type': mime,
-    'Cache-Control': 'public, max-age=3600',
+    'Cache-Control': 'public, max-age=300, must-revalidate',
     'Content-Length': content.length
   });
   res.end(content);
