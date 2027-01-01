@@ -321,7 +321,7 @@ const Contact = () => {
       </section>
 
       {/* Main Content */}
-      <section className="py-24 bg-slate-100 contractor-stripe">
+      <section className="py-24 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-14">
             {/* Left: Form */}
@@ -517,7 +517,7 @@ const Contact = () => {
       </section>
 
       {/* Calendar */}
-      <section className="py-24 bg-primary-soft border-t border-slate-200">
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4 max-w-4xl text-center">
           <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
             <span className="w-6 h-[2px] bg-primary" />

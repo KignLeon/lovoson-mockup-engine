@@ -304,7 +304,7 @@ const Index = () => {
       </section>
 
       {/* 3. ABOUT PREVIEW */}
-      <section className="py-24 bg-primary-soft">
+      <section className="py-24 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="relative">
@@ -375,7 +375,7 @@ const Index = () => {
       </section>
 
       {/* 4. SERVICES PREVIEW */}
-      <section className="py-24 bg-[#0f172a] border-t-4 border-primary">
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
@@ -383,10 +383,10 @@ const Index = () => {
               Our Services
               <span className="w-6 h-[2px] bg-primary" />
             </div>
-            <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4">
               Professional <span className="text-primary">Solutions</span>
             </h2>
-            <p className="text-lg text-slate-300">{data.copy.servicesIntro}</p>
+            <p className="text-lg text-slate-600">{data.copy.servicesIntro}</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-12">
@@ -433,7 +433,7 @@ const Index = () => {
             <Link to="/services">
               <Button
                 variant="outline"
-                className="rounded-[4px] px-8 h-12 text-base font-bold border-2 border-white text-white hover:bg-white hover:text-slate-900 transition-colors"
+                className="rounded-[4px] px-8 h-12 text-base font-bold border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
               >
                 View All Services
                 <ArrowRight size={18} className="ml-2" />
@@ -444,7 +444,7 @@ const Index = () => {
       </section>
 
       {/* 5. GALLERY PREVIEW */}
-      <section className="py-24 bg-white contractor-stripe border-t border-slate-200">
+      <section className="py-24 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div>
@@ -498,7 +498,7 @@ const Index = () => {
       </section>
 
       {/* 6. TESTIMONIALS / GOOGLE REVIEWS */}
-      <section className="py-24 bg-primary-soft border-t border-slate-200">
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
@@ -575,14 +575,14 @@ const Index = () => {
       </section>
 
       {/* 8. WHY CHOOSE US */}
-      <section className="py-24 bg-[#0f172a] border-t-4 border-primary">
+      <section className="py-24 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4 text-center">
           <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
             <span className="w-6 h-[2px] bg-primary" />
             Why Choose Us
             <span className="w-6 h-[2px] bg-primary" />
           </div>
-          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-16">
+          <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-16">
             Why {data.city} Trusts <span className="text-primary">{data.businessName}</span>
           </h2>
 
@@ -628,7 +628,7 @@ const Index = () => {
 
       {/* 8.5 FAQS (when present) */}
       {faqs.length > 0 && (
-        <section className="py-24 bg-slate-100 contractor-stripe border-t border-slate-200">
+        <section className="py-24 bg-slate-50 border-t border-slate-200">
           <div className="container mx-auto px-4 max-w-4xl">
             <div className="text-center mb-12">
               <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">

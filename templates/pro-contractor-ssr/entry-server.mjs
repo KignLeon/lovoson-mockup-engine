@@ -51745,7 +51745,7 @@ const Index = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-bold uppercase tracking-wider text-slate-500", children: "Satisfaction Focus" })
       ] })
     ] }) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-16 items-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-16 items-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hidden sm:block absolute -bottom-4 -left-4 w-full h-full bg-slate-100 border border-slate-200 rounded-[6px] z-0" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -51818,18 +51818,18 @@ const Index = () => {
         ] }) })
       ] })
     ] }) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-[#0f172a] border-t-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center max-w-2xl mx-auto mb-16", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
           "Our Services",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-4", children: [
           "Professional ",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-primary", children: "Solutions" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg text-slate-300", children: data.copy.servicesIntro })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg text-slate-600", children: data.copy.servicesIntro })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid md:grid-cols-3 gap-8 mb-12", children: featuredServices.map((service, i) => {
         const serviceSlug = service.slug || slugifyService(service.title);
@@ -51874,7 +51874,7 @@ const Index = () => {
         Button$1,
         {
           variant: "outline",
-          className: "rounded-[4px] px-8 h-12 text-base font-bold border-2 border-white text-white hover:bg-white hover:text-slate-900 transition-colors",
+          className: "rounded-[4px] px-8 h-12 text-base font-bold border-2 border-slate-900 text-slate-900 hover:bg-slate-900 hover:text-white transition-colors",
           children: [
             "View All Services",
             /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18, className: "ml-2" })
@@ -51882,7 +51882,7 @@ const Index = () => {
         }
       ) }) })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
@@ -51929,7 +51929,7 @@ const Index = () => {
         i
       )) })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center max-w-2xl mx-auto mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -51996,13 +51996,13 @@ const Index = () => {
         ] })
       ] })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-[#0f172a] border-t-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
         "Why Choose Us",
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-16", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-16", children: [
         "Why ",
         data.city,
         " Trusts ",
@@ -52042,7 +52042,7 @@ const Index = () => {
         i
       )) })
     ] }) }),
-    faqs.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-100 contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
+    faqs.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -52232,7 +52232,7 @@ const About = () => {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "font-display text-4xl md:text-5xl font-extrabold leading-none", children: s2.n }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs font-bold uppercase tracking-[0.14em] mt-2 opacity-90", children: s2.l })
     ] }, s2.l)) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "max-w-3xl mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -52261,14 +52261,14 @@ const About = () => {
         service.slug || service.title
       )) })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-[#0f172a] border-t-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center max-w-2xl mx-auto mb-14", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
           "How We Work",
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-5xl font-extrabold uppercase text-white", children: "Simple From First Call To Final Walkthrough" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900", children: "Simple From First Call To Final Walkthrough" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid md:grid-cols-3 gap-6", children: [
         { icon: ClipboardList, n: "01", t: "Free Estimate", d: `Call ${data.phone} or send the quote form. We look at the job and give you a clear written price before anything starts.` },
@@ -52283,7 +52283,7 @@ const About = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-600 leading-relaxed", children: s2.d })
       ] }, s2.n)) })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-12 items-stretch", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-12 items-stretch", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -52342,7 +52342,7 @@ const About = () => {
         }
       ) })
     ] }) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
         "Core Values",
@@ -52383,7 +52383,7 @@ const About = () => {
         val.number
       )) })
     ] }) }),
-    data.reviews && data.reviews.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-100 contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    data.reviews && data.reviews.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center max-w-2xl mx-auto mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-center gap-3 mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(GoogleLogo, { className: "w-7 h-7" }),
@@ -52398,7 +52398,7 @@ const About = () => {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-w-6xl mx-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx(GoogleReviewsGrid, { reviews: data.reviews }) })
     ] }) }),
-    faqs.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
+    faqs.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900 text-center mb-10", children: "Common Questions" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: faqs.map((faq, idx) => {
         const isOpen = openFaq === idx;
@@ -52492,7 +52492,7 @@ const Services = () => {
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed", children: data.copy.servicesIntro })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-100 contractor-stripe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid md:grid-cols-2 lg:grid-cols-3 gap-8", children: data.services.map((service, i) => {
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid md:grid-cols-2 lg:grid-cols-3 gap-8", children: data.services.map((service, i) => {
       const serviceSlug = service.slug || slugifyService(service.title);
       const detailPath = `/services/${serviceSlug}`;
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -52534,7 +52534,7 @@ const Services = () => {
         serviceSlug
       );
     }) }) }) }),
-    data.areas.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-16 bg-primary-soft border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center max-w-4xl", children: [
+    data.areas.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-16 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center max-w-4xl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
         "Service Areas",
@@ -52961,7 +52961,7 @@ const ServiceDetail = () => {
         ] }) })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-primary-soft", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4 max-w-6xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-12 gap-12 items-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4 max-w-6xl", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-12 gap-12 items-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lg:col-span-7", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -53002,16 +53002,16 @@ const ServiceDetail = () => {
         }
       ) }) })
     ] }) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-[#0f172a] border-t-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-6xl", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-6xl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
             "How It Works"
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-white tracking-tight", children: "Our 3-Step Process" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight", children: "Our 3-Step Process" })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2 text-sm font-semibold text-slate-300", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2 text-sm font-semibold text-slate-600", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(ClipboardList, { size: 18, className: "text-primary" }),
           "Straightforward from first call to final walkthrough"
         ] })
@@ -53029,7 +53029,7 @@ const ServiceDetail = () => {
         step.number
       )) })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-slate-100 contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-white border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
@@ -53248,7 +53248,7 @@ const Gallery = () => {
         "."
       ] })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", children: images.map((img, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6", children: images.map((img, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "button",
       {
         type: "button",
@@ -53300,7 +53300,7 @@ const Gallery = () => {
         ]
       }
     ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-100 contractor-stripe border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center max-w-2xl mx-auto mb-12", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-4", children: "Real Reviews from Real Clients" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-lg text-slate-600 mb-6", children: [
@@ -56757,7 +56757,7 @@ const Contact = () => {
         " today for a free consultation and estimate."
       ] })
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-100 contractor-stripe", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-14", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "container mx-auto px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid lg:grid-cols-2 gap-14", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white rounded-[6px] p-8 md:p-10 shadow-md border border-slate-200 border-t-4 border-t-primary", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-extrabold text-slate-900 mb-2", children: "Request a Free Quote" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-slate-600 mb-6", children: [
@@ -56934,7 +56934,7 @@ const Contact = () => {
         ] })
       ] })
     ] }) }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-primary-soft border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl text-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-24 bg-slate-50 border-t border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 max-w-4xl text-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-6 h-[2px] bg-primary" }),
         "Schedule Online",

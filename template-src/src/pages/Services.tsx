@@ -41,7 +41,7 @@ const Services = () => {
       </section>
 
       {/* Services Grid */}
-      <section className="py-24 bg-slate-100 contractor-stripe">
+      <section className="py-24 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {data.services.map((service, i) => {
@@ -95,7 +95,7 @@ const Services = () => {
 
       {/* Service Areas */}
       {data.areas.length > 0 && (
-        <section className="py-16 bg-primary-soft border-t border-slate-200">
+        <section className="py-16 bg-slate-50 border-t border-slate-200">
           <div className="container mx-auto px-4 text-center max-w-4xl">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
               <span className="w-6 h-[2px] bg-primary" />

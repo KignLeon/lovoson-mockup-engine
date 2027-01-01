@@ -402,7 +402,7 @@ const ServiceDetail = () => {
       </section>
 
       {/* What's Included */}
-      <section className="py-20 bg-primary-soft">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
@@ -449,7 +449,7 @@ const ServiceDetail = () => {
       </section>
 
       {/* Our 3-Step Process */}
-      <section className="py-20 bg-[#0f172a] border-t-4 border-primary">
+      <section className="py-20 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
             <div>
@@ -457,11 +457,11 @@ const ServiceDetail = () => {
                 <span className="w-6 h-[2px] bg-primary" />
                 How It Works
               </div>
-              <h2 className="font-display text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="font-display text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
                 Our 3-Step Process
               </h2>
             </div>
-            <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-300">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
               <ClipboardList size={18} className="text-primary" />
               Straightforward from first call to final walkthrough
             </div>
@@ -487,7 +487,7 @@ const ServiceDetail = () => {
       </section>
 
       {/* FAQs */}
-      <section className="py-20 bg-slate-100 contractor-stripe border-t border-slate-200">
+      <section className="py-20 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
