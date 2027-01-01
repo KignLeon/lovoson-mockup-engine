@@ -19,6 +19,7 @@ const {
 } = require('./lib/hydrator');
 const { COLOR_PRESETS, normalizeHex, defaultColorForTrade } = require('./lib/color-utils');
 const ghl = require('./lib/ghl');
+const claim = require('./lib/claim');
 const { renderAdminPage } = require('./lib/admin-ui');
 
 const MIME_TYPES = {
@@ -63,13 +64,13 @@ function sendText(res, status, contentType, body) {
   res.end(body);
 }
 
-function readBodyJson(req) {
+function readBodyJson(req, maxBytes = 1_000_000) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on('data', chunk => {
       size += chunk.length;
-      if (size > 1_000_000) {
+      if (size > maxBytes) {
         reject(new Error('Payload too large'));
         req.destroy();
         return;
@@ -547,6 +548,39 @@ async function tryAutoRestoreMockup(slug, baseUrl = '') {
   }
 }
 
+const ONBOARDING_HITS = new Map();
+
+async function handleOnboarding(req, res) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now();
+  const hits = (ONBOARDING_HITS.get(ip) || []).filter(t => now - t < 3_600_000);
+  if (hits.length >= 10) return sendJson(res, 429, { ok: false, error: 'Too many submissions. Please try again later.' });
+  hits.push(now);
+  ONBOARDING_HITS.set(ip, hits);
+
+  let body;
+  try {
+    body = await readBodyJson(req, 16_000_000);
+  } catch (err) {
+    return sendJson(res, 400, { ok: false, error: /too large/i.test(err.message) ? 'Photos are too large. Try fewer photos.' : 'Invalid request' });
+  }
+  if (body.website_hp) return sendJson(res, 200, { ok: true }); // honeypot
+  const email = String(body.email || '').trim();
+  if (!String(body.businessName || '').trim() || !String(body.contactName || '').trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !String(body.cellPhone || '').trim()) {
+    return sendJson(res, 400, { ok: false, error: 'Please fill in business name, your name, a valid email and your cell phone.' });
+  }
+  try {
+    const baseUrl = getBaseUrl(req);
+    const slug = String(body.slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const record = slug ? store.getMockup(slug) : null;
+    const { submission, ghl: ghlResult } = await claim.saveOnboarding(body, { baseUrl, record });
+    return sendJson(res, 200, { ok: true, id: submission.id, ghl: ghlResult });
+  } catch (err) {
+    console.error('[onboarding] failed:', err);
+    return sendJson(res, 500, { ok: false, error: 'Could not save your info. Please try again or call us.' });
+  }
+}
+
 async function handleRequest(req, res) {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
@@ -624,6 +658,51 @@ async function handleRequest(req, res) {
       return sendText(res, 404, 'text/plain; charset=utf-8', 'Not Found');
     }
     return sendText(res, 200, 'text/plain; charset=utf-8', renderRobotsTxt(rec, baseUrl));
+  }
+
+  // ---- Checkout page + post-payment onboarding -------------------------------
+  const claimMatch = pathname.match(/^\/claim\/([a-z0-9-]+)\/?$/i);
+  if (req.method === 'GET' && claimMatch) {
+    const baseUrl = getBaseUrl(req);
+    let rec = store.getMockup(claimMatch[1]);
+    if (!rec) rec = await tryAutoRestoreMockup(claimMatch[1], baseUrl);
+    if (!rec) {
+      res.writeHead(302, { Location: config.ENROLL_URL });
+      res.end();
+      return;
+    }
+    return sendHtml(res, 200, claim.renderClaimPage(rec, baseUrl));
+  }
+
+  if (req.method === 'GET' && (pathname === '/welcome' || pathname === '/welcome/')) {
+    const slugQ = String(urlObj.searchParams.get('slug') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const rec = slugQ ? store.getMockup(slugQ) : null;
+    return sendHtml(res, 200, claim.renderWelcomePage(rec));
+  }
+
+  if (req.method === 'POST' && pathname === '/api/onboarding') {
+    return handleOnboarding(req, res);
+  }
+
+  if (req.method === 'GET' && pathname === '/api/onboarding') {
+    if (!requireAdmin(req, res)) return;
+    return sendJson(res, 200, { ok: true, submissions: claim.listOnboarding() });
+  }
+
+  const onbFileMatch = pathname.match(/^\/api\/onboarding\/([0-9a-f-]+)\/([a-z0-9._-]+)$/i);
+  if (req.method === 'GET' && onbFileMatch) {
+    if (!requireAdmin(req, res)) return;
+    const file = claim.resolveOnboardingFile(onbFileMatch[1], onbFileMatch[2]);
+    if (!file) {
+      res.writeHead(404);
+      res.end('Not Found');
+      return;
+    }
+    const ext = path.extname(file).toLowerCase();
+    const type = MIME_TYPES[ext] || (ext === '.jpg' ? 'image/jpeg' : ext === '.webp' ? 'image/webp' : 'application/octet-stream');
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'private, no-store' });
+    fs.createReadStream(file).pipe(res);
+    return;
   }
 
   // Root-level robots.txt + sitemap index (crawlers only look at the domain root)

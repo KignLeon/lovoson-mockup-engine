@@ -3,3 +3,4 @@
 node_modules/
 template-src/node_modules/
 data/mockups/*.json
+data/onboarding/
