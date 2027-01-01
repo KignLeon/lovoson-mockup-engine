@@ -1,11 +1,26 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, ShieldCheck, Star, Wrench, Users, ArrowRight, Phone } from "lucide-react";
+import { ChevronRight, ShieldCheck, Star, Wrench, Users, ArrowRight, Phone, MapPin, Clock, CheckCircle2, ClipboardList, Hammer, ThumbsUp } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SEO } from "@/components/SEO";
-import { getSiteData, handleImgFallback } from "@/lib/siteData";
+import { getSiteData, handleImgFallback, slugifyService } from "@/lib/siteData";
+import { GoogleReviewsGrid, GoogleLogo } from "@/components/GoogleReviewsGrid";
+import { ContractorBadge } from "@/components/ContractorBadge";
 
 const About = () => {
   const data = getSiteData();
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const areaList = Array.from(new Set([data.city, ...data.areas].filter(Boolean)));
+  const faqs = data.faqs && data.faqs.length > 0 ? data.faqs : [];
+  const mapSrc = `https://maps.google.com/maps?q=${data.mapQueryEncoded}&t=&z=10&ie=UTF8&iwloc=&output=embed`;
+
+  const aboutJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    name: `About ${data.businessName}`,
+    description: `${data.businessName} is a ${data.tradeLower} company serving ${data.location}.`,
+    about: data.canonicalUrl ? { "@id": `${data.canonicalUrl.replace(/\/+$/, "")}#business` } : { "@type": "LocalBusiness", name: data.businessName },
+  };
 
   return (
     <div className="flex flex-col w-full bg-white">
@@ -13,6 +28,7 @@ const About = () => {
         title={`About ${data.businessName} | ${data.city}'s Trusted ${data.tradeDisplay} Experts`}
         description={`Learn about ${data.businessName}, our mission, values, and why we are a top choice for ${data.tradeLower} services in ${data.location}.`}
         canonicalPath="/about"
+        jsonLd={aboutJsonLd}
       />
 
       {/* Hero */}
@@ -92,6 +108,149 @@ const About = () => {
         </div>
       </section>
 
+      {/* Stats strip */}
+      <section className="bg-primary text-primary-foreground">
+        <div className="container mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          {[
+            { n: `${data.yearsExp}+`, l: "Years Experience" },
+            { n: data.rating, l: "Google Rating" },
+            { n: data.reviewCount > 0 ? `${data.reviewCount}+` : "100%", l: data.reviewCount > 0 ? "Google Reviews" : "Satisfaction Focus" },
+            { n: `${areaList.length}+`, l: "Areas Served" },
+          ].map((s) => (
+            <div key={s.l}>
+              <div className="font-display text-4xl md:text-5xl font-extrabold leading-none">{s.n}</div>
+              <div className="text-xs font-bold uppercase tracking-[0.14em] mt-2 opacity-90">{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* What we do */}
+      <section className="py-24 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mb-12">
+            <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+              <span className="w-6 h-[2px] bg-primary" />
+              What We Do
+            </div>
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900 mb-4">
+              {data.tradeDisplay} Services in {data.city}
+            </h2>
+            <p className="text-lg text-slate-600 leading-relaxed">{data.copy.servicesIntro}</p>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {data.services.map((service) => (
+              <Link
+                key={service.slug || service.title}
+                to={`/services/${service.slug || slugifyService(service.title)}`}
+                className="group flex gap-4 p-5 rounded-[3px] border border-slate-200 bg-slate-50 hover:bg-white hover:border-primary transition-colors"
+              >
+                <CheckCircle2 size={22} className="text-primary shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-display text-xl font-extrabold uppercase text-slate-900 group-hover:text-primary transition-colors">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed line-clamp-3">{service.desc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How we work */}
+      <section className="py-24 bg-slate-50 border-t border-slate-200">
+        <div className="container mx-auto px-4">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+              <span className="w-6 h-[2px] bg-primary" />
+              How We Work
+              <span className="w-6 h-[2px] bg-primary" />
+            </div>
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900">
+              Simple From First Call To Final Walkthrough
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { icon: ClipboardList, n: "01", t: "Free Estimate", d: `Call ${data.phone} or send the quote form. We look at the job and give you a clear written price before anything starts.` },
+              { icon: Hammer, n: "02", t: "Quality Work", d: `A local ${data.tradeLower} crew does the job right, protects your property, and keeps you updated along the way.` },
+              { icon: ThumbsUp, n: "03", t: "Clean Finish", d: "We clean up, walk the finished job with you, and make sure you are happy before we call it done." },
+            ].map((s) => (
+              <div key={s.n} className="bg-white border border-slate-200 border-t-4 border-t-primary rounded-[3px] p-7">
+                <div className="flex items-center justify-between mb-5">
+                  <ContractorBadge variant="dark" size="md">
+                    <s.icon size={22} strokeWidth={2.4} />
+                  </ContractorBadge>
+                  <span className="font-display text-5xl font-extrabold text-slate-200">{s.n}</span>
+                </div>
+                <h3 className="font-display text-2xl font-extrabold uppercase text-slate-900 mb-2">{s.t}</h3>
+                <p className="text-slate-600 leading-relaxed">{s.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Service Area */}
+      <section className="py-24 bg-white border-t border-slate-200">
+        <div className="container mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-stretch">
+            <div className="flex flex-col">
+              <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
+                <span className="w-6 h-[2px] bg-primary" />
+                Service Area
+              </div>
+              <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900 mb-4">
+                Proudly Serving {data.city} &amp; Nearby
+              </h2>
+              <p className="text-lg text-slate-600 leading-relaxed mb-6">
+                {data.businessName} works with homeowners and businesses across {data.location} and the surrounding communities. Not sure if we cover your address? Give us a call and we will let you know right away.
+              </p>
+              <div className="flex flex-wrap gap-2.5 mb-8">
+                {areaList.map((area) => (
+                  <span
+                    key={area}
+                    className="inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm font-bold text-slate-800"
+                  >
+                    <MapPin size={14} className="text-primary shrink-0" />
+                    {area}
+                  </span>
+                ))}
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4 mt-auto">
+                <div className="flex items-start gap-3 p-4 bg-slate-50 border border-slate-200 rounded-[3px]">
+                  <MapPin size={20} className="text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Based In</div>
+                    <div className="font-semibold text-slate-900 text-sm">{data.address || data.location}</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-4 bg-slate-50 border border-slate-200 rounded-[3px]">
+                  <Clock size={20} className="text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Hours</div>
+                    <div className="font-semibold text-slate-900 text-sm">{data.hours}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="min-h-[420px] rounded-[3px] overflow-hidden border border-slate-200 shadow-[6px_6px_0px_hsl(var(--primary))]">
+              <iframe
+                src={mapSrc}
+                width="100%"
+                height="100%"
+                style={{ border: 0, minHeight: 420 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                title={`${data.businessName} service area map`}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Values */}
       <section className="py-24 bg-slate-50 border-t border-slate-200">
         <div className="container mx-auto px-4 text-center">
@@ -143,6 +302,61 @@ const About = () => {
           </div>
         </div>
       </section>
+
+      {/* Reviews */}
+      {data.reviews && data.reviews.length > 0 && (
+        <section className="py-24 bg-white border-t border-slate-200">
+          <div className="container mx-auto px-4">
+            <div className="text-center max-w-2xl mx-auto mb-12">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <GoogleLogo className="w-7 h-7" />
+                <span className="font-display text-3xl font-extrabold text-slate-900">{data.rating}</span>
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star key={s} size={18} className="fill-[#f59e0b] text-[#f59e0b]" />
+                  ))}
+                </div>
+              </div>
+              <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900">
+                What {data.city} Customers Say
+              </h2>
+            </div>
+            <div className="max-w-6xl mx-auto">
+              <GoogleReviewsGrid reviews={data.reviews} />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* FAQ */}
+      {faqs.length > 0 && (
+        <section className="py-24 bg-slate-50 border-t border-slate-200">
+          <div className="container mx-auto px-4 max-w-4xl">
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900 text-center mb-10">
+              Common Questions
+            </h2>
+            <div className="space-y-3">
+              {faqs.map((faq, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={idx} className="bg-white border border-slate-200 rounded-[3px] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full flex items-center justify-between gap-4 px-6 py-5 text-left font-display text-lg font-bold text-slate-900 hover:bg-slate-50"
+                    >
+                      <span>{faq.q}</span>
+                      <ChevronRight size={20} className={`text-primary shrink-0 transition-transform ${isOpen ? "rotate-90" : ""}`} />
+                    </button>
+                    {isOpen && <p className="px-6 pb-5 pt-4 text-slate-600 leading-relaxed border-t border-slate-100">{faq.a}</p>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA */}
       <section className="py-20 bg-primary text-primary-foreground text-center px-4">
