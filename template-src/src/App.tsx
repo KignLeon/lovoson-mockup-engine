@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { HashRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import Index from "./pages/Index";
 import About from "./pages/About";
@@ -26,8 +26,8 @@ const ScrollToTop = () => {
   return null;
 };
 
-const App = () => (
-  <HashRouter>
+export const AppRoutes = () => (
+  <>
     <ScrollToTop />
     <Routes>
       <Route element={<Layout />}>
@@ -40,7 +40,18 @@ const App = () => (
         <Route path="*" element={<Index />} />
       </Route>
     </Routes>
-  </HashRouter>
+  </>
+);
+
+export function getBasename(pathname: string, slug: string): string {
+  const prefix = `/m/${slug}`;
+  return pathname === prefix || pathname.startsWith(`${prefix}/`) ? prefix : "";
+}
+
+const App = ({ basename }: { basename: string }) => (
+  <BrowserRouter basename={basename}>
+    <AppRoutes />
+  </BrowserRouter>
 );
 
 export default App;

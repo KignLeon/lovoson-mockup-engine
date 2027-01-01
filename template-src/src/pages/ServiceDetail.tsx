@@ -96,7 +96,7 @@ const ServiceDetail = () => {
   const canonicalBase = data.canonicalUrl ? data.canonicalUrl.replace(/\/+$/, "") : "";
   const buildAbsoluteUrl = (path: string) => {
     if (!canonicalBase) return path;
-    return !path || path === "/" ? canonicalBase : `${canonicalBase}#${path}`;
+    return !path || path === "/" ? canonicalBase : `${canonicalBase}${path}`;
   };
 
   const jsonLd = [
@@ -214,7 +214,7 @@ const ServiceDetail = () => {
           <img
             src={heroPhoto}
             alt={`${service.title} in ${data.location}`}
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as Record<string, string>)}
             decoding="async"
             onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
             className="w-full h-full object-cover opacity-25"

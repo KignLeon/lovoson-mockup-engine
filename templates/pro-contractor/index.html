@@ -6,15 +6,19 @@
     <title>{{TITLE}}</title>
     <meta name="description" content="{{META_DESCRIPTION}}" />
     <meta name="author" content="{{BUSINESS_NAME}}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" /></noscript>
     <link rel="icon" type="image/svg+xml" href="{{FAVICON_DATA_URI}}" />
 
-    <meta property="og:title" content="{{BUSINESS_NAME}} | {{TRADE_DISPLAY}} in {{CITY}}" />
+    <meta property="og:title" content="{{TITLE}}" />
     <meta property="og:description" content="{{META_DESCRIPTION}}" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="{{OG_IMAGE_URL}}" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="{{BUSINESS_NAME}} | {{TRADE_DISPLAY}} in {{CITY}}" />
+    <meta name="twitter:title" content="{{TITLE}}" />
     <meta name="twitter:description" content="{{META_DESCRIPTION}}" />
     <meta name="twitter:image" content="{{OG_IMAGE_URL}}" />
     {{MOCKUP_SEO_HEAD}}
@@ -23,7 +27,7 @@
     <link rel="stylesheet" crossorigin href="/static/pro-contractor/assets/app.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">{{MOCKUP_ROOT_HTML}}</div>
     {{MOCKUP_BODY_INJECT}}
   </body>
 </html>

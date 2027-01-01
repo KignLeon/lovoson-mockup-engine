@@ -21,6 +21,12 @@ function upsertMeta(selector: string, attrName: "name" | "property", attrValue: 
 export function SEO({ title, description, canonicalPath, jsonLd }: SEOProps) {
   const jsonLdSerialized = jsonLd ? JSON.stringify(jsonLd) : "";
 
+  // Server-side render pass: hand the page's head data to the Node hydrator so the
+  // initial HTML already contains the right title/description/canonical/JSON-LD.
+  if (typeof document === "undefined") {
+    (globalThis as any).__SEO_COLLECT__ = { title, description, canonicalPath, jsonLd };
+  }
+
   useEffect(() => {
     const data = getSiteData();
     document.title = title;
@@ -44,7 +50,7 @@ export function SEO({ title, description, canonicalPath, jsonLd }: SEOProps) {
         : "";
       const href =
         normalizedPath && normalizedPath !== "/"
-          ? `${base}#${normalizedPath}`
+          ? `${base}${normalizedPath}`
           : base;
 
       if (href) {

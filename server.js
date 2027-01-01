@@ -10,6 +10,10 @@ const {
   renderMockup,
   renderSitemapXml,
   renderRobotsTxt,
+  renderRootRobotsTxt,
+  renderRootSitemapIndex,
+  isValidRoute,
+  buildSiteData,
   renderNotFoundPage,
   renderVslWrapperPage
 } = require('./lib/hydrator');
@@ -622,7 +626,16 @@ async function handleRequest(req, res) {
     return sendText(res, 200, 'text/plain; charset=utf-8', renderRobotsTxt(rec, baseUrl));
   }
 
-  const mockupMatch = pathname.match(/^\/m\/([a-z0-9-]+)\/?$/i);
+  // Root-level robots.txt + sitemap index (crawlers only look at the domain root)
+  if (req.method === 'GET' && pathname === '/robots.txt') {
+    return sendText(res, 200, 'text/plain; charset=utf-8', renderRootRobotsTxt(getBaseUrl(req)));
+  }
+  if (req.method === 'GET' && pathname === '/sitemap.xml') {
+    return sendText(res, 200, 'application/xml; charset=utf-8', renderRootSitemapIndex(store.listMockups(), getBaseUrl(req)));
+  }
+
+  // /m/<slug> and real sub-URLs: /m/<slug>/about, /services, /services/<svc>, /gallery, /contact
+  const mockupMatch = pathname.match(/^\/m\/([a-z0-9-]+)(\/[a-z0-9\-\/]*)?$/i);
   if (req.method === 'GET' && mockupMatch) {
     const baseUrl = getBaseUrl(req);
     let rec = store.getMockup(mockupMatch[1]);
@@ -632,7 +645,17 @@ async function handleRequest(req, res) {
     if (!rec) {
       return sendHtml(res, 404, renderNotFoundPage());
     }
-    const { html, validation } = renderMockup(rec, baseUrl);
+    const route = mockupMatch[2] || '/';
+    if (route !== '/' && !isValidRoute(buildSiteData(rec, baseUrl), route)) {
+      return sendHtml(res, 404, renderNotFoundPage());
+    }
+    // one URL per page: strip trailing slash
+    if (route.length > 1 && route.endsWith('/')) {
+      res.writeHead(301, { Location: `/m/${mockupMatch[1]}${route.replace(/\/+$/, '')}` });
+      res.end();
+      return;
+    }
+    const { html, validation } = renderMockup(rec, baseUrl, route);
     if (!validation.ok) {
       return sendJson(res, 500, { ok: false, error: 'Template validation failed', issues: validation.issues });
     }

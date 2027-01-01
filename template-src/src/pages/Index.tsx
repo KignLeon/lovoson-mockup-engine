@@ -79,7 +79,7 @@ const Index = () => {
           <img
             src={data.media.heroImage}
             alt={`${data.businessName} ${data.tradeLower} in ${data.location}`}
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as Record<string, string>)}
             decoding="async"
             onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
             className="w-full h-full object-cover"
@@ -120,6 +120,7 @@ const Index = () => {
               >
                 {data.tradeDisplay} Services.
               </span>
+              <span className="sr-only"> in {data.location}</span>
             </h1>
 
             <p className="text-lg md:text-xl text-slate-200 mb-8 max-w-2xl leading-relaxed">

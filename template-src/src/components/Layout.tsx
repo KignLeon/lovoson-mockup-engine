@@ -20,6 +20,42 @@ import { DemoChatWidget } from "./DemoChatWidget";
 import { TradeMark } from "./TradeMark";
 import { getSiteData, slugifyService } from "@/lib/siteData";
 
+function Breadcrumbs({ pathname }: { pathname: string }) {
+  const data = getSiteData();
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length === 0) return null;
+  if (parts[0] === "services" && parts[1]) return null; // service pages render their own hero breadcrumb
+  const labels: Record<string, string> = {
+    about: "About",
+    services: "Services",
+    gallery: "Gallery",
+    contact: "Contact",
+  };
+  const crumbs: { label: string; to: string }[] = [{ label: "Home", to: "/" }];
+  if (labels[parts[0]]) crumbs.push({ label: labels[parts[0]], to: `/${parts[0]}` });
+  if (parts[0] === "services" && parts[1]) {
+    const svc = data.services.find((x) => x.slug === parts[1]);
+    if (svc) crumbs.push({ label: svc.title, to: pathname });
+  }
+  if (crumbs.length < 2) return null;
+  return (
+    <nav aria-label="Breadcrumb" className="bg-slate-100 border-b border-slate-200">
+      <ol className="container mx-auto px-4 py-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600">
+        {crumbs.map((c, i) => (
+          <li key={c.to} className="flex items-center gap-1.5">
+            {i > 0 && <ChevronRight size={12} aria-hidden="true" className="text-slate-400" />}
+            {i === crumbs.length - 1 ? (
+              <span aria-current="page" className="text-slate-900">{c.label}</span>
+            ) : (
+              <Link to={c.to} className="hover:text-primary hover:underline">{c.label}</Link>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 export function Layout() {
   const data = getSiteData();
   const location = useLocation();
@@ -346,6 +382,9 @@ export function Layout() {
           </div>
         )}
       </header>
+
+      {/* VISIBLE BREADCRUMBS (inner pages) */}
+      <Breadcrumbs pathname={location.pathname} />
 
       {/* MAIN CONTENT */}
       <main className="flex-1">
