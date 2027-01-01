@@ -35,6 +35,10 @@ export function ReviewGateModal() {
 
   const handleRating = (value: number) => {
     setRating(value);
+    // 4-5 stars: open the real Google review page right away in a new tab (inside the click so popup blockers allow it)
+    if (value >= 4 && data.googleReviewUrl) {
+      window.open(data.googleReviewUrl, "_blank", "noopener,noreferrer");
+    }
     setTimeout(() => {
       if (value <= 3) {
         setStep("feedback");
@@ -201,7 +205,7 @@ export function ReviewGateModal() {
                 Thank you so much!
               </h3>
               <p className="text-slate-600 mb-8">
-                We&apos;re thrilled you had a great experience with {data.businessName}! Would you mind sharing it on Google? It takes less than a minute.
+                We&apos;re thrilled you had a great experience with {data.businessName}! We just opened our Google page in a new tab. Please leave your review there, it takes less than a minute.
               </p>
 
               <div className="space-y-3">
@@ -213,7 +217,7 @@ export function ReviewGateModal() {
                   className="w-full flex items-center justify-center gap-2.5 bg-white text-slate-800 border-2 border-slate-200 hover:bg-slate-50 hover:border-slate-300 shadow-sm rounded-[4px] h-14 px-4 font-display text-base font-bold uppercase tracking-wide transition-colors"
                 >
                   <GoogleLogo className="w-5 h-5" />
-                  Write a Google Review
+                  Open Google Review Again
                 </a>
                 <Button
                   onClick={closeModal}
