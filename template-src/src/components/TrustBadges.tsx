@@ -19,7 +19,7 @@ export function TrustBadgeRow({ className = "" }: { className?: string }) {
             alt={b.alt}
             loading="lazy"
             decoding="async"
-            className="h-[52px] sm:h-[60px] w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+            className="h-[47px] sm:h-[54px] w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
           />
         </li>
       ))}
