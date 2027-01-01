@@ -28,7 +28,7 @@ const Gallery = () => {
       />
 
       {/* Hero */}
-      <section className="bg-[#0f172a] contractor-grid-bg text-white pt-16 pb-20 border-b-4 border-primary">
+      <section className="bg-[#0f172a] text-white pt-16 pb-20 border-b-4 border-primary">
         <div className="container mx-auto px-4 text-center">
           <nav
             aria-label="Breadcrumb"

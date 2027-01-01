@@ -85,33 +85,33 @@ export function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-background font-sans">
       {/* TOP UTILITY BAR (Desktop) */}
-      <div className="hidden lg:block bg-[#0f172a] text-slate-300 text-xs border-b border-white/10">
+      <div className="hidden lg:block bg-primary text-primary-foreground text-[13px] font-semibold">
         <div className="container mx-auto px-4 h-10 flex items-center justify-between gap-6">
           <div className="flex items-center gap-5 min-w-0">
             <a
               href={`tel:${data.phoneRaw}`}
-              className="flex items-center gap-1.5 font-semibold text-white hover:text-primary transition-colors shrink-0"
+              className="flex items-center gap-1.5 font-bold hover:underline transition-colors shrink-0"
             >
-              <Phone size={13} className="text-primary shrink-0" />
+              <Phone size={13} className="shrink-0" />
               {data.phone}
             </a>
-            <span className="text-slate-600" aria-hidden="true">|</span>
+            <span className="opacity-50" aria-hidden="true">|</span>
             <a
               href={`mailto:${data.email}`}
-              className="flex items-center gap-1.5 hover:text-white transition-colors truncate"
+              className="flex items-center gap-1.5 hover:underline transition-colors truncate"
             >
-              <Mail size={13} className="text-primary shrink-0" />
+              <Mail size={13} className="shrink-0" />
               <span className="truncate">{data.email}</span>
             </a>
           </div>
           <div className="flex items-center gap-5 shrink-0">
             <span className="flex items-center gap-1.5">
-              <MapPin size={13} className="text-primary shrink-0" />
+              <MapPin size={13} className="shrink-0" />
               {data.location}
             </span>
-            <span className="text-slate-600" aria-hidden="true">|</span>
+            <span className="opacity-50" aria-hidden="true">|</span>
             <span className="flex items-center gap-1.5">
-              <Clock size={13} className="text-primary shrink-0" />
+              <Clock size={13} className="shrink-0" />
               {data.hours || "Free Estimates"}
             </span>
           </div>
@@ -234,7 +234,14 @@ export function Layout() {
           </nav>
 
           {/* Right: Desktop CTA */}
-          <div className="hidden lg:flex items-center shrink-0">
+          <div className="hidden lg:flex items-center gap-5 shrink-0">
+            <a href={`tel:${data.phoneRaw}`} className="flex items-center gap-2.5 group">
+              <Phone size={26} strokeWidth={2.4} className="text-primary" />
+              <span className="flex flex-col leading-none">
+                <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 mb-1">Free Estimates</span>
+                <span className="font-display font-extrabold text-[26px] text-slate-900 group-hover:text-primary transition-colors">{data.phone}</span>
+              </span>
+            </a>
             <Link to="/contact">
               <Button className="bg-primary text-primary-foreground hover:bg-primary-deep rounded-[3px] font-display font-extrabold uppercase tracking-[0.06em] text-[15px] px-6 h-11 shadow-sm inline-flex items-center gap-2 transition-colors">
                 Get Free Quote

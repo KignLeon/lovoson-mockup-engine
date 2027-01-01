@@ -83,7 +83,9 @@ const Index = () => {
             onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-[#0f172a]/80 contractor-grid-bg" />
+          <div className="absolute inset-0 bg-[#0f172a]/75" />
+          <div className="absolute inset-0 bg-primary/80 hidden md:block" style={{ clipPath: "polygon(0 90%, 24% 100%, 0 100%)" }} />
+          <div className="absolute inset-x-0 bottom-0 h-2 bg-primary" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
@@ -159,19 +161,20 @@ const Index = () => {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-white rounded-[6px] border border-slate-200 shadow-2xl p-6 md:p-8 relative overflow-hidden">
+            <div className="bg-[#0f172a] rounded-[3px] border border-white/10 shadow-2xl p-6 md:p-8 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
-              <h3 className="font-display text-2xl font-extrabold text-slate-900 mb-1.5">
+              <div className="flex items-center gap-2 mb-4 pb-4 border-b border-white/15"><GoogleLogo className="w-5 h-5" /><div className="flex">{[1,2,3,4,5].map((s)=>(<Star key={s} size={14} className="fill-[#f59e0b] text-[#f59e0b]" />))}</div><span className="text-xs font-bold text-slate-200 uppercase tracking-wide">{data.rating} on Google</span></div>
+              <h3 className="font-display uppercase text-3xl font-extrabold text-white mb-1.5">
                 Get a Free Quote
               </h3>
-              <p className="text-slate-600 mb-6 text-sm">
+              <p className="text-slate-300 mb-5 text-sm">
                 Tell {data.businessName} about your project and get a fast response.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="hero-quote-name" className="text-sm font-semibold text-slate-800">Full Name</label>
+                    <label htmlFor="hero-quote-name" className="text-sm font-semibold text-slate-100">Full Name</label>
                     <input
                       id="hero-quote-name"
                       name="fullName"
@@ -185,7 +188,7 @@ const Index = () => {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="hero-quote-phone" className="text-sm font-semibold text-slate-800">Phone</label>
+                    <label htmlFor="hero-quote-phone" className="text-sm font-semibold text-slate-100">Phone</label>
                     <input
                       id="hero-quote-phone"
                       name="phone"
@@ -200,7 +203,7 @@ const Index = () => {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="hero-quote-email" className="text-sm font-semibold text-slate-800">Email</label>
+                  <label htmlFor="hero-quote-email" className="text-sm font-semibold text-slate-100">Email</label>
                   <input
                     id="hero-quote-email"
                     name="email"
@@ -214,7 +217,7 @@ const Index = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="hero-quote-service" className="text-sm font-semibold text-slate-800">Service Needed</label>
+                  <label htmlFor="hero-quote-service" className="text-sm font-semibold text-slate-100">Service Needed</label>
                   <select
                     id="hero-quote-service"
                     name="service"
@@ -231,7 +234,7 @@ const Index = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="hero-quote-details" className="text-sm font-semibold text-slate-800">Project Details</label>
+                  <label htmlFor="hero-quote-details" className="text-sm font-semibold text-slate-100">Project Details</label>
                   <textarea
                     id="hero-quote-details"
                     name="details"

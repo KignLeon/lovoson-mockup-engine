@@ -219,7 +219,7 @@ const ServiceDetail = () => {
             onError={(e) => handleImgFallback(e, data.media.fallbackImage)}
             className="w-full h-full object-cover opacity-25"
           />
-          <div className="absolute inset-0 bg-[#0f172a]/80 contractor-grid-bg" />
+          <div className="absolute inset-0 bg-[#0f172a]/80" />
         </div>
 
         <div className="container mx-auto px-4 relative z-10 grid lg:grid-cols-12 gap-12 items-start">
@@ -294,19 +294,19 @@ const ServiceDetail = () => {
           </div>
 
           <div className="lg:col-span-5 lg:sticky lg:top-24" id="quote">
-            <div className="bg-white rounded-[6px] border border-slate-200 shadow-2xl p-6 md:p-8 relative overflow-hidden text-slate-900">
+            <div className="bg-[#0f172a] rounded-[3px] border border-white/10 shadow-2xl p-6 md:p-8 relative overflow-hidden text-white">
               <div className="absolute top-0 left-0 w-full h-1.5 bg-primary" />
-              <h2 className="font-display text-2xl font-extrabold text-slate-900 mb-1.5">
+              <h2 className="font-display text-2xl font-extrabold text-white mb-1.5">
                 Request a Free Quote
               </h2>
-              <p className="text-slate-600 mb-6 text-sm">
-                Get a fast estimate for <strong>{service.title}</strong> in {data.city}.
+              <p className="text-slate-300 mb-6 text-sm">
+                Get a fast estimate for <strong className="text-white">{service.title}</strong> in {data.city}.
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="svc-quote-name" className="text-sm font-semibold text-slate-800">Full Name</label>
+                    <label htmlFor="svc-quote-name" className="text-sm font-semibold text-slate-100">Full Name</label>
                     <input
                       id="svc-quote-name"
                       name="fullName"
@@ -320,7 +320,7 @@ const ServiceDetail = () => {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="svc-quote-phone" className="text-sm font-semibold text-slate-800">Phone</label>
+                    <label htmlFor="svc-quote-phone" className="text-sm font-semibold text-slate-100">Phone</label>
                     <input
                       id="svc-quote-phone"
                       name="phone"
@@ -335,7 +335,7 @@ const ServiceDetail = () => {
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="svc-quote-email" className="text-sm font-semibold text-slate-800">Email</label>
+                  <label htmlFor="svc-quote-email" className="text-sm font-semibold text-slate-100">Email</label>
                   <input
                     id="svc-quote-email"
                     name="email"
@@ -349,7 +349,7 @@ const ServiceDetail = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="svc-quote-service" className="text-sm font-semibold text-slate-800">Service Needed</label>
+                  <label htmlFor="svc-quote-service" className="text-sm font-semibold text-slate-100">Service Needed</label>
                   <select
                     id="svc-quote-service"
                     name="service"
@@ -365,7 +365,7 @@ const ServiceDetail = () => {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="svc-quote-details" className="text-sm font-semibold text-slate-800">Project Details</label>
+                  <label htmlFor="svc-quote-details" className="text-sm font-semibold text-slate-100">Project Details</label>
                   <textarea
                     id="svc-quote-details"
                     name="details"
