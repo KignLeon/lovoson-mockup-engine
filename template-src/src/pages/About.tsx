@@ -126,7 +126,7 @@ const About = () => {
       </section>
 
       {/* What we do */}
-      <section className="py-24 bg-white">
+      <section className="py-24 bg-primary-soft">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mb-12">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
@@ -159,7 +159,7 @@ const About = () => {
       </section>
 
       {/* How we work */}
-      <section className="py-24 bg-slate-50 border-t border-slate-200">
+      <section className="py-24 bg-[#0f172a] border-t-4 border-primary">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
@@ -167,7 +167,7 @@ const About = () => {
               How We Work
               <span className="w-6 h-[2px] bg-primary" />
             </div>
-            <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900">
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-white">
               Simple From First Call To Final Walkthrough
             </h2>
           </div>
@@ -193,7 +193,7 @@ const About = () => {
       </section>
 
       {/* Service Area */}
-      <section className="py-24 bg-white border-t border-slate-200">
+      <section className="py-24 bg-white contractor-stripe border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 items-stretch">
             <div className="flex flex-col">
@@ -252,7 +252,7 @@ const About = () => {
       </section>
 
       {/* Values */}
-      <section className="py-24 bg-slate-50 border-t border-slate-200">
+      <section className="py-24 bg-primary-soft border-t border-slate-200">
         <div className="container mx-auto px-4 text-center">
           <div className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.14em] text-primary mb-4">
             <span className="w-6 h-[2px] bg-primary" />
@@ -305,7 +305,7 @@ const About = () => {
 
       {/* Reviews */}
       {data.reviews && data.reviews.length > 0 && (
-        <section className="py-24 bg-white border-t border-slate-200">
+        <section className="py-24 bg-slate-100 contractor-stripe border-t border-slate-200">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <div className="flex items-center justify-center gap-3 mb-4">
@@ -330,7 +330,7 @@ const About = () => {
 
       {/* FAQ */}
       {faqs.length > 0 && (
-        <section className="py-24 bg-slate-50 border-t border-slate-200">
+        <section className="py-24 bg-primary-soft border-t border-slate-200">
           <div className="container mx-auto px-4 max-w-4xl">
             <h2 className="font-display text-3xl md:text-5xl font-extrabold uppercase text-slate-900 text-center mb-10">
               Common Questions
