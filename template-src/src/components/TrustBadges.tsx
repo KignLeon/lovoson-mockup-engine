@@ -6,11 +6,11 @@ const BADGES = [
   { file: "locally-owned.png", alt: "Locally Owned and Operated" },
 ];
 
-/** Hero trust row: three real badge images on a white plate so each one stays readable over photos. */
+/** Hero trust row: three real badge images directly over the hero photo. */
 export function TrustBadgeRow({ className = "" }: { className?: string }) {
   return (
     <ul
-      className={`inline-flex flex-wrap items-center gap-x-5 gap-y-2 bg-white rounded-[3px] border-l-4 border-primary shadow-lg px-4 py-2.5 ${className}`}
+      className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}
     >
       {BADGES.map((b) => (
         <li key={b.file} className="flex items-center">
@@ -19,7 +19,7 @@ export function TrustBadgeRow({ className = "" }: { className?: string }) {
             alt={b.alt}
             loading="lazy"
             decoding="async"
-            className="h-[48px] sm:h-[56px] w-auto object-contain"
+            className="h-[52px] sm:h-[60px] w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
           />
         </li>
       ))}
