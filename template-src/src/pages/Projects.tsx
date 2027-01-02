@@ -6,7 +6,7 @@ import { SEO } from "@/components/SEO";
 import { getSiteData, handleImgFallback } from "@/lib/siteData";
 import { GoogleLogo, GoogleReviewsGrid } from "@/components/GoogleReviewsGrid";
 
-const Gallery = () => {
+const Projects = () => {
   const data = getSiteData();
   const [lightboxImg, setLightboxImg] = useState<string | null>(null);
 
@@ -22,9 +22,9 @@ const Gallery = () => {
   return (
     <div className="flex flex-col w-full bg-white">
       <SEO
-        title={`Project Gallery | ${data.businessName} in ${data.city}`}
+        title={`Our Projects | ${data.businessName} in ${data.city}`}
         description={`View our portfolio of completed ${data.tradeLower} projects in ${data.location}. See the quality of ${data.businessName}'s workmanship firsthand.`}
-        canonicalPath="/gallery"
+        canonicalPath="/projects"
       />
 
       {/* Hero */}
@@ -38,11 +38,11 @@ const Gallery = () => {
               Home
             </Link>
             <ChevronRight size={14} className="text-slate-500" />
-            <span className="text-white font-semibold">Gallery</span>
+            <span className="text-white font-semibold">Projects</span>
           </nav>
           <h1 className="font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6">
             Our{" "}
-            <span style={{ color: "hsl(var(--primary-light))" }}>Work</span>
+            <span style={{ color: "hsl(var(--primary-light))" }}>Projects</span>
           </h1>
           <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed">
             Browse through recent {data.tradeLower} projects by {data.businessName} across {data.location}.
@@ -50,7 +50,7 @@ const Gallery = () => {
         </div>
       </section>
 
-      {/* Gallery Grid */}
+      {/* Projects Grid */}
       <section className="py-24 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -185,4 +185,4 @@ const Gallery = () => {
   );
 };
 
-export default Gallery;
+export default Projects;

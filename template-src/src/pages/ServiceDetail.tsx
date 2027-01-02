@@ -265,7 +265,7 @@ const ServiceDetail = () => {
                   Call {data.phone}
                 </Button>
               </a>
-              <Link to="/gallery" className="w-full sm:w-auto">
+              <Link to="/projects" className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   variant="outline"

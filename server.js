@@ -725,6 +725,11 @@ async function handleRequest(req, res) {
       return sendHtml(res, 404, renderNotFoundPage());
     }
     const route = mockupMatch[2] || '/';
+    if (route === '/gallery' || route === '/gallery/') {
+      res.writeHead(301, { Location: `/m/${mockupMatch[1]}/projects` });
+      res.end();
+      return;
+    }
     if (route !== '/' && !isValidRoute(buildSiteData(rec, baseUrl), route)) {
       return sendHtml(res, 404, renderNotFoundPage());
     }

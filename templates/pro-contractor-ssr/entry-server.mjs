@@ -50191,6 +50191,12 @@ const FALLBACK_DATA = {
     }
   ],
   areas: ["San Diego", "La Mesa", "El Cajon", "Chula Vista"],
+  serviceAreas: [
+    { name: "San Diego", slug: "san-diego" },
+    { name: "La Mesa", slug: "la-mesa" },
+    { name: "El Cajon", slug: "el-cajon" },
+    { name: "Chula Vista", slug: "chula-vista" }
+  ],
   faqs: [
     {
       q: "Are your estimates really free?",
@@ -50834,80 +50840,193 @@ function DemoChatWidget() {
     ] })
   ] });
 }
-function Breadcrumbs({ pathname }) {
-  const data = getSiteData();
-  const parts = pathname.split("/").filter(Boolean);
-  if (parts.length === 0) return null;
-  if (parts[0] === "services" && parts[1]) return null;
-  const labels2 = {
-    about: "About",
-    services: "Services",
-    gallery: "Gallery",
-    contact: "Contact"
+function NavDropdown({
+  label,
+  to,
+  allLabel,
+  items
+}) {
+  const location = useLocation();
+  const [open, setOpen] = reactExports.useState(false);
+  const ref = reactExports.useRef(null);
+  const timer = reactExports.useRef(null);
+  const active = location.pathname.startsWith(to);
+  reactExports.useEffect(() => setOpen(false), [location.pathname]);
+  reactExports.useEffect(() => {
+    const onDown = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+  const enter = () => {
+    if (timer.current) clearTimeout(timer.current);
+    setOpen(true);
   };
-  const crumbs = [{ label: "Home", to: "/" }];
-  if (labels2[parts[0]]) crumbs.push({ label: labels2[parts[0]], to: `/${parts[0]}` });
-  if (parts[0] === "services" && parts[1]) {
-    const svc = data.services.find((x) => x.slug === parts[1]);
-    if (svc) crumbs.push({ label: svc.title, to: pathname });
-  }
-  if (crumbs.length < 2) return null;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { "aria-label": "Breadcrumb", className: "bg-slate-100 border-b border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsx("ol", { className: "container mx-auto px-4 py-2.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600", children: crumbs.map((c, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-center gap-1.5", children: [
-    i > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 12, "aria-hidden": "true", className: "text-slate-400" }),
-    i === crumbs.length - 1 ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-current": "page", className: "text-slate-900", children: c.label }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: c.to, className: "hover:text-primary hover:underline", children: c.label })
-  ] }, c.to)) }) });
+  const leave = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), 150);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      ref,
+      className: "relative",
+      onMouseEnter: enter,
+      onMouseLeave: leave,
+      onFocus: enter,
+      onBlur: (e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      },
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setOpen((p) => !p),
+            "aria-expanded": open,
+            "aria-haspopup": "menu",
+            className: `inline-flex items-center gap-1 text-[15px] font-bold uppercase tracking-[0.06em] py-2 transition-colors border-b-2 ${active || open ? "text-primary border-primary" : "text-slate-800 border-transparent hover:text-primary"}`,
+            children: [
+              label,
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                ChevronDown,
+                {
+                  size: 15,
+                  strokeWidth: 2.8,
+                  className: `transition-transform duration-150 ${open ? "rotate-180" : ""}`
+                }
+              )
+            ]
+          }
+        ),
+        open && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute top-full left-0 pt-2.5 z-50", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            role: "menu",
+            className: "rounded-[3px] border border-slate-200 border-t-[3px] border-t-primary shadow-[0_14px_34px_rgba(15,23,42,0.14)] min-w-[290px] max-w-[350px] py-0 overflow-hidden bg-[#fffdf9]",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                Link,
+                {
+                  to,
+                  role: "menuitem",
+                  onClick: () => setOpen(false),
+                  className: "flex items-center justify-between px-5 py-3.5 text-[14px] font-display font-extrabold uppercase tracking-[0.07em] text-slate-900 border-b border-slate-200 hover:bg-slate-50 transition-colors",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: allLabel }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 16, strokeWidth: 2.8, className: "text-primary shrink-0" })
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-[65vh] overflow-y-auto divide-y divide-slate-100", children: items.map((it) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                Link,
+                {
+                  to: it.href,
+                  role: "menuitem",
+                  onClick: () => setOpen(false),
+                  className: `block px-5 py-3 text-[13.5px] font-heading font-bold uppercase tracking-[0.04em] leading-snug transition-colors border-l-[3px] ${location.pathname === it.href ? "bg-slate-100 text-primary border-l-primary" : "text-slate-700 border-l-transparent hover:text-primary hover:bg-slate-50 hover:border-l-primary"}`,
+                  children: it.label
+                },
+                it.href
+              )) })
+            ]
+          }
+        ) })
+      ]
+    }
+  );
+}
+function MobileNavDropdown({
+  label,
+  to,
+  allLabel,
+  items,
+  onNavigate
+}) {
+  const location = useLocation();
+  const [open, setOpen] = reactExports.useState(false);
+  const active = location.pathname.startsWith(to);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border-b border-slate-100", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: () => setOpen((p) => !p),
+        "aria-expanded": open,
+        className: `w-full flex items-center justify-between font-display text-[15px] font-bold uppercase tracking-[0.05em] p-3 rounded-[4px] ${active ? "bg-primary/10 text-slate-900 border-l-4 border-primary" : "text-slate-800 hover:bg-slate-50"}`,
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: label }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            ChevronDown,
+            {
+              size: 18,
+              className: `transition-transform duration-150 ${open ? "rotate-180 text-primary" : "text-slate-500"}`
+            }
+          )
+        ]
+      }
+    ),
+    open && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pl-3 pb-2 flex flex-col border-l-2 border-slate-200 ml-3 mt-1 mb-1", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        Link,
+        {
+          to,
+          onClick: onNavigate,
+          className: "flex items-center justify-between px-3 py-2 text-[12.5px] font-display font-extrabold uppercase tracking-[0.05em] text-slate-900 hover:text-primary border-b border-slate-100",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: allLabel }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-primary" })
+          ]
+        }
+      ),
+      items.map((it) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Link,
+        {
+          to: it.href,
+          onClick: onNavigate,
+          className: "px-3 py-2 text-[12.5px] font-semibold uppercase tracking-[0.04em] text-slate-700 hover:text-primary border-b border-slate-50 last:border-b-0 leading-snug",
+          children: it.label
+        },
+        it.href
+      ))
+    ] })
+  ] });
 }
 function Layout() {
   const data = getSiteData();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = reactExports.useState(false);
-  const [isServicesOpen, setIsServicesOpen] = reactExports.useState(false);
-  const [isMobileServicesOpen, setIsMobileServicesOpen] = reactExports.useState(false);
-  const dropdownRef = reactExports.useRef(null);
-  const closeTimerRef = reactExports.useRef(null);
   const navLinks = [
     { to: "/", label: "Home" },
     { to: "/about", label: "About" },
-    { to: "/services", label: "Services", hasDropdown: true },
-    { to: "/gallery", label: "Gallery" },
+    { to: "/services", label: "Services", dropdown: "services" },
+    { to: "/service-areas", label: "Service Areas", dropdown: "areas" },
+    { to: "/projects", label: "Projects" },
     { to: "/contact", label: "Contact" }
   ];
   const isActive = (path) => path === "/" ? location.pathname === "/" : location.pathname.startsWith(path);
   const serviceHref = (service) => `/services/${service.slug || slugifyService(service.title)}`;
   reactExports.useEffect(() => {
-    setIsServicesOpen(false);
     setIsMobileMenuOpen(false);
-    setIsMobileServicesOpen(false);
   }, [location.pathname]);
-  reactExports.useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setIsServicesOpen(false);
-      }
-    };
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") setIsServicesOpen(false);
-    };
-    document.addEventListener("mousedown", handleOutsideClick);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      document.removeEventListener("keydown", handleKeyDown);
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    };
-  }, []);
-  const handleMouseEnter = () => {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
+  const dropdownConfig = {
+    services: {
+      allLabel: "All Services",
+      items: data.services.map((sv) => ({ href: serviceHref(sv), label: sv.title }))
+    },
+    areas: {
+      allLabel: "All Service Areas",
+      items: (data.serviceAreas || []).map((a) => ({ href: `/service-areas/${a.slug}`, label: a.name }))
     }
-    setIsServicesOpen(true);
-  };
-  const handleMouseLeave = () => {
-    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = setTimeout(() => {
-      setIsServicesOpen(false);
-    }, 150);
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-screen flex flex-col bg-background font-sans", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "hidden lg:block bg-primary text-primary-foreground text-[13px] font-semibold", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 h-10 flex items-center justify-between gap-6", children: [
@@ -50964,83 +51083,9 @@ function Layout() {
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-display font-extrabold uppercase tracking-[0.015em] leading-[1.02] text-[17px] sm:text-[19px] lg:text-[21px] text-slate-900 max-w-[260px] sm:max-w-[340px] lg:max-w-[380px]", children: data.businessName })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("nav", { "aria-label": "Main navigation", className: "hidden lg:flex items-center gap-7 font-display", children: navLinks.map((item) => {
-          if (item.hasDropdown) {
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "div",
-              {
-                ref: dropdownRef,
-                className: "relative",
-                onMouseEnter: handleMouseEnter,
-                onMouseLeave: handleMouseLeave,
-                onFocus: handleMouseEnter,
-                onBlur: (e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) {
-                    setIsServicesOpen(false);
-                  }
-                },
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => setIsServicesOpen((prev) => !prev),
-                      "aria-expanded": isServicesOpen,
-                      "aria-haspopup": "menu",
-                      className: `inline-flex items-center gap-1 text-[15px] font-bold uppercase tracking-[0.06em] py-2 transition-colors border-b-2 ${isActive(item.to) || isServicesOpen ? "text-primary border-primary" : "text-slate-800 border-transparent hover:text-primary"}`,
-                      children: [
-                        item.label,
-                        /* @__PURE__ */ jsxRuntimeExports.jsx(
-                          ChevronDown,
-                          {
-                            size: 15,
-                            strokeWidth: 2.8,
-                            className: `transition-transform duration-150 ${isServicesOpen ? "rotate-180" : ""}`
-                          }
-                        )
-                      ]
-                    }
-                  ),
-                  isServicesOpen && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute top-full left-0 pt-2.5 z-50", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                    "div",
-                    {
-                      role: "menu",
-                      className: "rounded-[3px] border border-slate-200 border-t-[3px] border-t-primary shadow-[0_14px_34px_rgba(15,23,42,0.14)] min-w-[290px] max-w-[350px] py-0 overflow-hidden bg-[#fffdf9]",
-                      children: [
-                        /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                          Link,
-                          {
-                            to: "/services",
-                            role: "menuitem",
-                            onClick: () => setIsServicesOpen(false),
-                            className: "flex items-center justify-between px-5 py-3.5 text-[14px] font-display font-extrabold uppercase tracking-[0.07em] text-slate-900 border-b border-slate-200 hover:bg-slate-50 transition-colors",
-                            children: [
-                              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "ALL SERVICES" }),
-                              /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 16, strokeWidth: 2.8, className: "text-primary shrink-0" })
-                            ]
-                          }
-                        ),
-                        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "max-h-[65vh] overflow-y-auto divide-y divide-slate-100", children: data.services.map((service, idx) => {
-                          const href = serviceHref(service);
-                          const activeSvc = location.pathname === href;
-                          return /* @__PURE__ */ jsxRuntimeExports.jsx(
-                            Link,
-                            {
-                              to: href,
-                              role: "menuitem",
-                              onClick: () => setIsServicesOpen(false),
-                              className: `block px-5 py-3 text-[13.5px] font-heading font-bold uppercase tracking-[0.04em] leading-snug transition-colors border-l-[3px] ${activeSvc ? "bg-slate-100 text-primary border-l-primary" : "text-slate-700 border-l-transparent hover:text-primary hover:bg-slate-50 hover:border-l-primary"}`,
-                              children: service.title
-                            },
-                            service.slug || `${service.title}-${idx}`
-                          );
-                        }) })
-                      ]
-                    }
-                  ) })
-                ]
-              },
-              item.to
-            );
+          if (item.dropdown) {
+            const cfg = dropdownConfig[item.dropdown];
+            return /* @__PURE__ */ jsxRuntimeExports.jsx(NavDropdown, { label: item.label, to: item.to, allLabel: cfg.allLabel, items: cfg.items }, item.to);
           }
           return /* @__PURE__ */ jsxRuntimeExports.jsx(
             Link,
@@ -51079,52 +51124,19 @@ function Layout() {
       ] }),
       isMobileMenuOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lg:hidden absolute top-20 left-0 w-full bg-white border-b-2 border-slate-200 shadow-xl py-4 px-4 flex flex-col gap-1 max-h-[calc(100vh-5rem)] overflow-y-auto", children: [
         navLinks.map((item) => {
-          if (item.hasDropdown) {
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "border-b border-slate-100", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => setIsMobileServicesOpen((prev) => !prev),
-                  "aria-expanded": isMobileServicesOpen,
-                  className: `w-full flex items-center justify-between font-display text-[15px] font-bold uppercase tracking-[0.05em] p-3 rounded-[4px] ${isActive(item.to) ? "bg-primary/10 text-slate-900 border-l-4 border-primary" : "text-slate-800 hover:bg-slate-50"}`,
-                  children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      ChevronDown,
-                      {
-                        size: 18,
-                        className: `transition-transform duration-150 ${isMobileServicesOpen ? "rotate-180 text-primary" : "text-slate-500"}`
-                      }
-                    )
-                  ]
-                }
-              ),
-              isMobileServicesOpen && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pl-3 pb-2 flex flex-col border-l-2 border-slate-200 ml-3 mt-1 mb-1", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                  Link,
-                  {
-                    to: "/services",
-                    onClick: () => setIsMobileMenuOpen(false),
-                    className: "flex items-center justify-between px-3 py-2 text-[12.5px] font-display font-extrabold uppercase tracking-[0.05em] text-slate-900 hover:text-primary border-b border-slate-100",
-                    children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "All Services" }),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-primary" })
-                    ]
-                  }
-                ),
-                data.services.map((service, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  Link,
-                  {
-                    to: serviceHref(service),
-                    onClick: () => setIsMobileMenuOpen(false),
-                    className: "px-3 py-2 text-[12.5px] font-semibold uppercase tracking-[0.04em] text-slate-700 hover:text-primary border-b border-slate-50 last:border-b-0 leading-snug",
-                    children: service.title
-                  },
-                  service.slug || `${service.title}-${idx}`
-                ))
-              ] })
-            ] }, item.to);
+          if (item.dropdown) {
+            const cfg = dropdownConfig[item.dropdown];
+            return /* @__PURE__ */ jsxRuntimeExports.jsx(
+              MobileNavDropdown,
+              {
+                label: item.label,
+                to: item.to,
+                allLabel: cfg.allLabel,
+                items: cfg.items,
+                onNavigate: () => setIsMobileMenuOpen(false)
+              },
+              item.to
+            );
           }
           return /* @__PURE__ */ jsxRuntimeExports.jsx(
             Link,
@@ -51157,7 +51169,6 @@ function Layout() {
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Breadcrumbs, { pathname: location.pathname }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("main", { className: "flex-1", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Outlet, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx("footer", { className: "bg-[#0f172a] text-slate-300 pt-16 pb-40 lg:pb-24 border-t-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12", children: [
@@ -51215,7 +51226,8 @@ function Layout() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "hover:text-primary transition-colors", children: "Home" }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/about", className: "hover:text-primary transition-colors", children: "About Us" }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/services", className: "hover:text-primary transition-colors", children: "Our Services" }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/gallery", className: "hover:text-primary transition-colors", children: "Project Gallery" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/service-areas", className: "hover:text-primary transition-colors", children: "Service Areas" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/projects", className: "hover:text-primary transition-colors", children: "Our Projects" }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/contact", className: "hover:text-primary transition-colors", children: "Contact Us" }) })
           ] })
         ] }),
@@ -51890,17 +51902,17 @@ const Index = () => {
             "Our Projects"
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight", children: [
-            "Project ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-primary", children: "Gallery" })
+            "Our ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-primary", children: "Projects" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/gallery", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/projects", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
           Button$1,
           {
             variant: "outline",
             className: "rounded-[4px] px-6 h-11 text-sm font-bold border-2 border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-900 hover:text-white transition-colors",
             children: [
-              "View Full Gallery",
+              "View All Projects",
               /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 16, className: "ml-2" })
             ]
           }
@@ -51909,7 +51921,7 @@ const Index = () => {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4", children: galleryPreview.map((img, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
         Link,
         {
-          to: "/gallery",
+          to: "/projects",
           className: `rounded-[6px] border border-slate-200 overflow-hidden group relative block ${i === 0 || i === 3 ? "md:col-span-2 md:row-span-2 min-h-[220px] md:min-h-[340px]" : "min-h-[160px]"}`,
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-0 bg-[#0f172a]/35 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-white p-3 rounded-[4px] shadow-md transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 20, className: "text-slate-900" }) }) }),
@@ -52818,7 +52830,7 @@ const ServiceDetail = () => {
                 ]
               }
             ) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/gallery", className: "w-full sm:w-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/projects", className: "w-full sm:w-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
               Button$1,
               {
                 size: "lg",
@@ -53200,7 +53212,7 @@ const ServiceDetail = () => {
     ] }) })
   ] });
 };
-const Gallery = () => {
+const Projects = () => {
   const data = getSiteData();
   const [lightboxImg, setLightboxImg] = reactExports.useState(null);
   const images = Array.from(
@@ -53215,9 +53227,9 @@ const Gallery = () => {
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       SEO,
       {
-        title: `Project Gallery | ${data.businessName} in ${data.city}`,
+        title: `Our Projects | ${data.businessName} in ${data.city}`,
         description: `View our portfolio of completed ${data.tradeLower} projects in ${data.location}. See the quality of ${data.businessName}'s workmanship firsthand.`,
-        canonicalPath: "/gallery"
+        canonicalPath: "/projects"
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "bg-[#0f172a] text-white pt-16 pb-20 border-b-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
@@ -53229,14 +53241,14 @@ const Gallery = () => {
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "hover:text-white transition-colors", children: "Home" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-slate-500" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-white font-semibold", children: "Gallery" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-white font-semibold", children: "Projects" })
           ]
         }
       ),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6", children: [
         "Our",
         " ",
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "hsl(var(--primary-light))" }, children: "Work" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "hsl(var(--primary-light))" }, children: "Projects" })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-lg md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed", children: [
         "Browse through recent ",
@@ -53364,6 +53376,343 @@ const Gallery = () => {
             ]
           }
         ) })
+      ] })
+    ] }) })
+  ] });
+};
+const ServiceAreas = () => {
+  const data = getSiteData();
+  const navigate = useNavigate();
+  const areas = data.serviceAreas || [];
+  const mapSrc = `https://maps.google.com/maps?q=${data.mapQueryEncoded}&t=&z=9&ie=UTF8&iwloc=&output=embed`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${data.tradeDisplay} Service Areas | ${data.businessName}`,
+    about: { "@type": "LocalBusiness", name: data.businessName },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: areas.map((a, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: `${data.tradeDisplay} in ${a.name}, ${data.state}`
+      }))
+    }
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col w-full bg-white", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      SEO,
+      {
+        title: `Service Areas | ${data.businessName} serving ${data.city} & Nearby`,
+        description: `${data.businessName} provides ${data.tradeLower} services in ${areas.slice(0, 5).map((a) => a.name).join(", ")} and nearby communities. Call ${data.phone} for a free estimate.`,
+        canonicalPath: "/service-areas",
+        jsonLd
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "bg-[#0f172a] text-white pt-16 pb-20 border-b-4 border-primary", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { "aria-label": "Breadcrumb", className: "flex items-center justify-center gap-2 text-sm font-medium text-slate-300 mb-6", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "hover:text-white transition-colors", children: "Home" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-slate-500" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-white font-semibold", children: "Service Areas" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-6", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: "hsl(var(--primary-light))" }, children: data.tradeDisplay }),
+        " Service Areas"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-lg md:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed", children: [
+        data.businessName,
+        " is based in ",
+        data.location,
+        " and serves homeowners and businesses across the surrounding communities."
+      ] }),
+      areas.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-8 max-w-md mx-auto text-left", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { htmlFor: "area-select", className: "block text-xs font-bold uppercase tracking-[0.12em] text-slate-300 mb-2", children: "Find your city" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "select",
+          {
+            id: "area-select",
+            defaultValue: "",
+            onChange: (e) => e.target.value && navigate(`/service-areas/${e.target.value}`),
+            className: "w-full h-12 px-4 rounded-[3px] bg-white text-slate-900 font-semibold text-base border-2 border-primary",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "", disabled: true, children: "Select your city…" }),
+              areas.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsxs("option", { value: a.slug, children: [
+                a.name,
+                ", ",
+                data.state
+              ] }, a.slug))
+            ]
+          }
+        )
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 grid lg:grid-cols-5 gap-10 items-start", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lg:col-span-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-6", children: "Where we work" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid sm:grid-cols-2 gap-4", children: areas.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Link,
+          {
+            to: `/service-areas/${a.slug}`,
+            className: "group flex items-center justify-between gap-3 border border-slate-200 border-l-4 border-l-primary rounded-[3px] px-5 py-4 hover:border-primary hover:shadow-md transition-all bg-white",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center gap-3 min-w-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 18, className: "text-primary shrink-0" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "block font-display font-extrabold uppercase tracking-[0.03em] text-slate-900 truncate", children: [
+                    a.name,
+                    ", ",
+                    data.state
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "block text-sm text-slate-500", children: [
+                    data.tradeDisplay,
+                    " services"
+                  ] })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 16, className: "text-slate-400 group-hover:text-primary shrink-0" })
+            ]
+          },
+          a.slug
+        )) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "mt-8 text-slate-600 leading-relaxed", children: [
+          "Don't see your city? We regularly travel beyond these areas for the right project. Call",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: `tel:${data.phoneRaw}`, className: "font-bold text-primary hover:underline", children: data.phone }),
+          " and we'll let you know."
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lg:col-span-2 lg:sticky lg:top-28", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-[3px] overflow-hidden border-2 border-slate-200 bg-slate-100", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "iframe",
+        {
+          title: `Map of ${data.businessName} service area`,
+          src: mapSrc,
+          loading: "lazy",
+          referrerPolicy: "no-referrer-when-downgrade",
+          className: "w-full h-[380px] border-0"
+        }
+      ) }) })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-16 bg-primary text-primary-foreground text-center px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto max-w-3xl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-3xl md:text-4xl font-extrabold mb-4 text-primary-foreground", children: data.copy.ctaHeadline }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-primary-foreground/85 text-lg mb-8", children: data.copy.ctaSubtext }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row justify-center gap-4", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/contact", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", className: "bg-white text-slate-900 hover:bg-slate-100 rounded-[4px] h-14 px-10 font-bold", children: [
+          "Get Free Quote ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18, className: "ml-2" })
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: `tel:${data.phoneRaw}`, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", variant: "outline", className: "rounded-[4px] h-14 px-10 font-bold border-2 border-white/70 bg-transparent text-white hover:bg-white/10", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Phone, { size: 18, className: "mr-2" }),
+          " ",
+          data.phone
+        ] }) })
+      ] })
+    ] }) })
+  ] });
+};
+const ServiceAreaDetail = () => {
+  const { slug } = useParams();
+  const data = getSiteData();
+  const areas = data.serviceAreas || [];
+  const area = areas.find((a) => a.slug === slug);
+  if (!area) return /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/service-areas", replace: true });
+  const nearby = areas.filter((a) => a.slug !== area.slug).slice(0, 8);
+  const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(`${area.name}, ${data.state}`)}&t=&z=11&ie=UTF8&iwloc=&output=embed`;
+  const base = data.canonicalUrl ? data.canonicalUrl.replace(/\/+$/, "") : "";
+  const abs = (p) => base ? `${base}${p}` : p;
+  const isHome = area.name.toLowerCase() === data.city.toLowerCase();
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: `${data.tradeDisplay} in ${area.name}, ${data.state}`,
+      serviceType: data.tradeDisplay,
+      provider: base ? { "@id": `${base}#business` } : { "@type": "LocalBusiness", name: data.businessName },
+      areaServed: { "@type": "City", name: `${area.name}, ${data.state}` },
+      url: abs(`/service-areas/${area.slug}`)
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: abs("/") === "/" ? base : abs("") },
+        { "@type": "ListItem", position: 2, name: "Service Areas", item: abs("/service-areas") },
+        { "@type": "ListItem", position: 3, name: area.name, item: abs(`/service-areas/${area.slug}`) }
+      ]
+    }
+  ];
+  const reasons = [
+    data.yearsExp > 0 ? `${data.yearsExp}+ years of ${data.tradeLower} experience` : `Experienced ${data.tradeLower} crew`,
+    data.reviewCount > 0 ? `${data.rating}-star rating from ${data.reviewCount} Google reviews` : "Highly rated by local customers",
+    "Free, no-pressure estimates",
+    "Clear pricing before any work starts",
+    "Clean jobsites and respectful crews"
+  ];
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col w-full bg-white", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      SEO,
+      {
+        title: `${data.tradeDisplay} in ${area.name}, ${data.state} | ${data.businessName}`,
+        description: `Looking for ${data.tradeLower} in ${area.name}, ${data.state}? ${data.businessName} offers ${data.services.slice(0, 3).map((s2) => s2.title.toLowerCase()).join(", ")} and more. Call ${data.phone} for a free estimate.`,
+        canonicalPath: `/service-areas/${area.slug}`,
+        jsonLd
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "relative bg-[#0f172a] text-white py-14 lg:py-20 border-b-4 border-primary", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-0 z-0", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src: data.media.heroImage, alt: "", className: "w-full h-full object-cover opacity-25", onError: (e) => handleImgFallback(e, data.media.fallbackImage) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute inset-0 bg-gradient-to-r from-[#0f172a] via-[#0f172a]/90 to-[#0f172a]/60" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 relative z-10 max-w-4xl", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("nav", { "aria-label": "Breadcrumb", className: "flex flex-wrap items-center gap-2 text-sm font-medium text-slate-300 mb-6", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/", className: "hover:text-white", children: "Home" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-slate-500" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/service-areas", className: "hover:text-white", children: "Service Areas" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 14, className: "text-slate-500" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-white font-semibold", children: area.name })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-foreground/80 mb-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 14 }),
+          " ",
+          area.name,
+          ", ",
+          data.state
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h1", { className: "font-display text-4xl md:text-6xl font-extrabold tracking-tight text-white mb-5", children: [
+          data.tradeDisplay,
+          " in",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { color: "hsl(var(--primary-light))" }, children: [
+            area.name,
+            ", ",
+            data.state
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg md:text-xl text-slate-300 max-w-2xl leading-relaxed mb-8", children: isHome ? `${data.businessName} is based right here in ${area.name}. Call us for fast, honest ${data.tradeLower} from a local crew you can trust.` : `${data.businessName} serves ${area.name} and the surrounding area with dependable ${data.tradeLower}, clear pricing and a crew that shows up when we say we will.` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row gap-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: `tel:${data.phoneRaw}`, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", className: "bg-primary text-primary-foreground hover:bg-primary-deep rounded-[3px] h-14 px-8 font-bold w-full sm:w-auto", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Phone, { size: 18, className: "mr-2" }),
+            " Call ",
+            data.phone
+          ] }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/contact", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", variant: "outline", className: "rounded-[3px] h-14 px-8 font-bold border-2 border-white/70 bg-transparent text-white hover:bg-white/10 w-full sm:w-auto", children: [
+            "Get Free Quote ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18, className: "ml-2" })
+          ] }) })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-3", children: [
+        data.tradeDisplay,
+        " services we offer in ",
+        area.name
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-slate-600 mb-10 max-w-2xl", children: [
+        "Every service below is available to ",
+        area.name,
+        " homeowners and businesses. Tap one to see what's included."
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid md:grid-cols-2 lg:grid-cols-3 gap-6", children: data.services.map((service, i) => {
+        const sSlug = service.slug || slugifyService(service.title);
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          Link,
+          {
+            to: `/services/${sSlug}`,
+            className: "group border border-slate-200 rounded-[3px] overflow-hidden hover:border-primary hover:shadow-lg transition-all bg-white flex flex-col",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-44 overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "img",
+                {
+                  src: data.media.serviceImages[i] || service.image,
+                  alt: `${service.title} in ${area.name}, ${data.state}`,
+                  loading: "lazy",
+                  className: "w-full h-full object-cover group-hover:scale-105 transition-transform duration-500",
+                  onError: (e) => handleImgFallback(e, data.media.fallbackImage)
+                }
+              ) }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-5 flex-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "font-display text-xl font-extrabold text-slate-900 mb-2", children: [
+                  service.title,
+                  " in ",
+                  area.name
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-slate-600 text-sm leading-relaxed", children: service.desc })
+              ] })
+            ]
+          },
+          sSlug
+        );
+      }) })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-20 bg-slate-50 border-y border-slate-200", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 grid lg:grid-cols-2 gap-12 items-start", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-3xl md:text-4xl font-extrabold text-slate-900 mb-6", children: [
+          "Why ",
+          area.name,
+          " chooses ",
+          data.businessName
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "space-y-4 mb-8", children: reasons.map((r2) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-start gap-3 text-slate-700 font-medium", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { size: 22, className: "text-primary shrink-0 mt-0.5" }),
+          r2
+        ] }, r2)) }),
+        data.reviewCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2 bg-white border border-slate-200 rounded-[3px] px-4 py-2.5 font-bold text-slate-800", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Star, { size: 18, className: "fill-[#f59e0b] text-[#f59e0b]" }),
+          data.rating,
+          " on Google (",
+          data.reviewCount,
+          " reviews)"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-[3px] overflow-hidden border-2 border-slate-200 bg-slate-100", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "iframe",
+        {
+          title: `Map of ${area.name}, ${data.state}`,
+          src: mapSrc,
+          loading: "lazy",
+          referrerPolicy: "no-referrer-when-downgrade",
+          className: "w-full h-[360px] border-0"
+        }
+      ) })
+    ] }) }),
+    nearby.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-16 bg-white", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto px-4 text-center max-w-4xl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl md:text-3xl font-extrabold text-slate-900 mb-6", children: "Also serving nearby" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap justify-center gap-2.5", children: nearby.map((a) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        Link,
+        {
+          to: `/service-areas/${a.slug}`,
+          className: "inline-flex items-center gap-1.5 rounded-[3px] border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-800 hover:border-primary hover:text-primary transition-colors",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 14, className: "text-primary shrink-0" }),
+            a.name
+          ]
+        },
+        a.slug
+      )) })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("section", { className: "py-16 bg-primary text-primary-foreground text-center px-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "container mx-auto max-w-3xl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display text-3xl md:text-4xl font-extrabold mb-4 text-primary-foreground", children: [
+        "Need ",
+        data.tradeLower,
+        " in ",
+        area.name,
+        "?"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-primary-foreground/85 text-lg mb-8", children: [
+        "Call ",
+        data.businessName,
+        " or request a free estimate online."
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col sm:flex-row justify-center gap-4", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/contact", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", className: "bg-white text-slate-900 hover:bg-slate-100 rounded-[4px] h-14 px-10 font-bold", children: [
+          "Get Free Quote ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowRight, { size: 18, className: "ml-2" })
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("a", { href: `tel:${data.phoneRaw}`, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(Button$1, { size: "lg", variant: "outline", className: "rounded-[4px] h-14 px-10 font-bold border-2 border-white/70 bg-transparent text-white hover:bg-white/10", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Phone, { size: 18, className: "mr-2" }),
+          " ",
+          data.phone
+        ] }) })
       ] })
     ] }) })
   ] });
@@ -56982,7 +57331,10 @@ const AppRoutes = () => /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/about", element: /* @__PURE__ */ jsxRuntimeExports.jsx(About, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/services", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Services, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/services/:slug", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ServiceDetail, {}) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/gallery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Gallery, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/projects", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Projects, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/gallery", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Navigate, { to: "/projects", replace: true }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/service-areas", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ServiceAreas, {}) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/service-areas/:slug", element: /* @__PURE__ */ jsxRuntimeExports.jsx(ServiceAreaDetail, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "/contact", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Contact, {}) }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Route, { path: "*", element: /* @__PURE__ */ jsxRuntimeExports.jsx(Index, {}) })
   ] }) })

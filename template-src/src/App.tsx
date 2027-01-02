@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Services from "./pages/Services";
 import ServiceDetail from "./pages/ServiceDetail";
-import Gallery from "./pages/Gallery";
+import Projects from "./pages/Projects";
+import ServiceAreas from "./pages/ServiceAreas";
+import ServiceAreaDetail from "./pages/ServiceAreaDetail";
 import Contact from "./pages/Contact";
 
 const ScrollToTop = () => {
@@ -35,7 +37,10 @@ export const AppRoutes = () => (
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
         <Route path="/services/:slug" element={<ServiceDetail />} />
-        <Route path="/gallery" element={<Gallery />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/gallery" element={<Navigate to="/projects" replace />} />
+        <Route path="/service-areas" element={<ServiceAreas />} />
+        <Route path="/service-areas/:slug" element={<ServiceAreaDetail />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Index />} />
       </Route>

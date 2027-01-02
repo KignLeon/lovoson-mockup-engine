@@ -12,6 +12,11 @@ export interface SiteService {
   faqs?: SiteFaq[];
 }
 
+export interface SiteArea {
+  name: string;
+  slug: string;
+}
+
 export interface SiteReview {
   author: string;
   location: string;
@@ -65,6 +70,7 @@ export interface MockupSiteData {
   services: SiteService[];
   reviews: SiteReview[];
   areas: string[];
+  serviceAreas: SiteArea[];
   faqs?: SiteFaq[];
   conversion: {
     vslUrl: string;
@@ -224,6 +230,12 @@ const FALLBACK_DATA: MockupSiteData = {
     },
   ],
   areas: ["San Diego", "La Mesa", "El Cajon", "Chula Vista"],
+  serviceAreas: [
+    { name: "San Diego", slug: "san-diego" },
+    { name: "La Mesa", slug: "la-mesa" },
+    { name: "El Cajon", slug: "el-cajon" },
+    { name: "Chula Vista", slug: "chula-vista" },
+  ],
   faqs: [
     {
       q: "Are your estimates really free?",

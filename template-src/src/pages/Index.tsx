@@ -443,7 +443,7 @@ const Index = () => {
         </div>
       </section>
 
-      {/* 5. GALLERY PREVIEW */}
+      {/* 5. PROJECTS PREVIEW */}
       <section className="py-24 bg-white border-t border-slate-200">
         <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
@@ -453,15 +453,15 @@ const Index = () => {
                 Our Projects
               </div>
               <h2 className="font-display text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
-                Project <span className="text-primary">Gallery</span>
+                Our <span className="text-primary">Projects</span>
               </h2>
             </div>
-            <Link to="/gallery">
+            <Link to="/projects">
               <Button
                 variant="outline"
                 className="rounded-[4px] px-6 h-11 text-sm font-bold border-2 border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-900 hover:text-white transition-colors"
               >
-                View Full Gallery
+                View All Projects
                 <ArrowRight size={16} className="ml-2" />
               </Button>
             </Link>
@@ -471,7 +471,7 @@ const Index = () => {
             {galleryPreview.map((img, i) => (
               <Link
                 key={i}
-                to="/gallery"
+                to="/projects"
                 className={`rounded-[6px] border border-slate-200 overflow-hidden group relative block ${
                   i === 0 || i === 3
                     ? "md:col-span-2 md:row-span-2 min-h-[220px] md:min-h-[340px]"
